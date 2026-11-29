@@ -1,0 +1,12 @@
+{
+  "name": "moto-showroom-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "海岸机车微信小程序",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "4.5.5"
+  }
+}
