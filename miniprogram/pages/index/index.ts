@@ -3,7 +3,7 @@ import type { Bike } from '../../services/showroom'
 
 const banners = [
   {
-    id: 'coast', image: '/assets/hero.jpg', label: '海岸机车', title: '下一程，\n从海岸出发',
+    id: 'coast', image: '/assets/hero.jpg', label: 'Moto Showroom', title: '下一程，\n从海岸出发',
     action: '浏览车型', path: '/pages/bikes/index', tab: true,
   },
   {

@@ -1,7 +1,7 @@
 <view class="login-page">
   <view class="login-header">
     <view class="login-mark" aria-hidden="true"><view></view><view></view><view></view></view>
-    <text class="login-title">登录海岸机车</text>
+    <text class="login-title">登录 Moto Showroom</text>
     <text class="login-subtitle">登录后可收藏车型、报名活动。</text>
   </view>
 

@@ -90,7 +90,7 @@ export const events: RideEvent[] = [
     category: '车主交流',
     district: '高新区',
     image: '/assets/event-meet.jpg',
-    location: '七贤岭海岸机车车库',
+    location: '七贤岭 Moto Showroom 车库',
     startsAt: eventTime(12, 12, 14),
     endsAt: eventTime(12, 12, 17),
     signupOpensAt: eventTime(11, 22, 9),

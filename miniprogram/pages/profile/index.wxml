@@ -3,7 +3,7 @@
     <image class="member-image" src="{{image}}" mode="aspectFill" binderror="onImageError" />
     <view class="member-scrim"></view>
     <view class="member-content">
-      <text class="member-brand">海岸机车</text>
+      <text class="member-brand">Moto Showroom</text>
       <text class="member-title">{{signedIn ? maskedPhone : '我的骑行档案'}}</text>
       <button wx:if="{{!signedIn}}" class="member-login" bindtap="openLogin">手机号登录</button>
       <text wx:else class="member-status">已登录</text>

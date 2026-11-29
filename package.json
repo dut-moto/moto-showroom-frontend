@@ -2,7 +2,7 @@
   "name": "moto-showroom-frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "海岸机车微信小程序",
+  "description": "Moto Showroom 微信小程序",
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
