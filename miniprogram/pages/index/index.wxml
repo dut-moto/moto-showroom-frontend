@@ -1,0 +1,45 @@
+<view class="home page-pad with-tab">
+  <view class="hero">
+    <swiper class="hero-swiper" autoplay circular interval="5200" duration="400" bindchange="onBannerChange">
+      <swiper-item wx:for="{{banners}}" wx:key="id">
+        <view class="hero-slide">
+          <image class="hero-image" mode="aspectFill" src="{{item.image}}" binderror="useBannerFallback" data-index="{{index}}" aria-hidden="true" />
+          <view class="hero-shade"></view>
+          <view class="hero-content">
+            <text class="hero-label">{{item.label}}</text>
+            <text class="hero-title">{{item.title}}</text>
+            <view aria-role="button" class="hero-action" data-path="{{item.path}}" data-tab="{{item.tab}}" bindtap="goTo">{{item.action}} <text aria-hidden="true">↗</text></view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view class="hero-pagination" aria-hidden="true">
+      <view wx:for="{{banners}}" wx:key="id" class="hero-dot {{index === bannerIndex ? 'hero-dot-current' : ''}}"></view>
+    </view>
+  </view>
+
+  <view class="shortcuts">
+    <view aria-role="button" wx:for="{{shortcuts}}" wx:key="icon" class="shortcut" bindtap="goTo" data-path="{{item.path}}" data-tab="{{item.tab}}">
+      <image class="shortcut-icon" src="/assets/icon-{{item.icon}}.png" mode="aspectFit" aria-hidden="true" />
+      <text class="shortcut-title">{{item.title}}</text>
+      <text class="shortcut-copy">{{item.description}}</text>
+    </view>
+  </view>
+
+  <view class="heading">
+    <view class="section-title">新车速览</view>
+    <view aria-role="button" class="heading-link" data-path="/pages/bikes/index" data-tab="{{true}}" bindtap="goTo">全部车型 <text class="heading-arrow" aria-hidden="true">›</text></view>
+  </view>
+
+  <view class="featured-list">
+    <view wx:for="{{featured}}" wx:key="id" class="featured" data-id="{{item.id}}" bindtap="showBike" aria-role="link" aria-label="{{item.name}}，查看详情">
+      <image class="featured-image" src="{{item.image}}" mode="aspectFill" lazy-load binderror="useBikeFallback" data-index="{{index}}" aria-hidden="true" />
+      <view class="featured-body">
+        <view class="featured-meta">{{item.type}} · {{item.displacement}}</view>
+        <view class="featured-name">{{item.name}}</view>
+        <view class="featured-description">{{item.description}}</view>
+        <view class="featured-price">¥{{item.priceText}}</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,138 @@
+.login-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 78rpx 32rpx 56rpx;
+  background: #f6f3ed;
+  color: #171b19;
+}
+
+.login-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8rpx 8rpx 44rpx;
+}
+
+.login-mark {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5rpx;
+  width: 76rpx;
+  height: 76rpx;
+  box-sizing: border-box;
+  margin-bottom: 24rpx;
+  padding-bottom: 20rpx;
+  border-radius: 14rpx;
+  background: #a94226;
+}
+
+.login-mark view {
+  width: 7rpx;
+  height: 23rpx;
+  background: #fffdf8;
+  transform: skewX(-25deg);
+}
+
+.login-mark view:nth-child(2) {
+  height: 30rpx;
+}
+
+.login-mark view:nth-child(3) {
+  height: 37rpx;
+}
+
+.login-title {
+  font-size: 58rpx;
+  line-height: 1.12;
+  font-weight: 750;
+}
+
+.login-subtitle {
+  margin-top: 19rpx;
+  color: #62665c;
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.login-panel {
+  padding: 30rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 20rpx;
+  background: #fffdf8;
+}
+
+.login-primary,
+.login-secondary {
+  width: 100%;
+  margin: 0;
+  padding: 0 20rpx;
+  border: 0;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  line-height: 88rpx;
+  font-weight: 700;
+}
+
+.login-primary::after,
+.login-secondary::after {
+  border: 0;
+}
+
+.login-primary {
+  color: #fffdf8;
+  background: #a94226;
+}
+
+.login-secondary {
+  margin-top: 14rpx;
+  color: #171b19;
+  background: #f6f3ed;
+}
+
+.input-label {
+  display: block;
+  margin-bottom: 15rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  min-height: 88rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 10rpx;
+  background: #f6f3ed;
+  font-size: 28rpx;
+}
+
+.input-prefix {
+  margin-right: 18rpx;
+  padding-right: 18rpx;
+  border-right: 1rpx solid #e5ded3;
+  color: #62665c;
+  font-weight: 700;
+}
+
+.login-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+}
+
+.input-placeholder {
+  color: #66665c;
+}
+
+.login-error {
+  display: block;
+  margin-top: 14rpx;
+  color: #a94226;
+  font-size: 24rpx;
+}
+
+.manual-submit {
+  margin-top: 30rpx;
+}

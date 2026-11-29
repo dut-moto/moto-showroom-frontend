@@ -1,0 +1,22 @@
+<view class="records-page">
+  <view wx:if="{{!signedIn}}" class="records-empty">
+    <text class="empty-title">登录后查看报名记录</text>
+    <button class="empty-action" bindtap="openLogin">去登录</button>
+  </view>
+  <block wx:elif="{{registrations.length}}">
+    <text class="record-count">{{registrations.length}} 场已报名</text>
+    <navigator wx:for="{{registrations}}" wx:key="id" class="record-card" url="/pages/event-detail/index?id={{item.id}}" hover-class="record-hover">
+      <image class="record-image" src="{{item.event.image}}" lazy-load="{{true}}" mode="aspectFill" data-index="{{index}}" binderror="onImageError" />
+      <view class="record-content">
+        <text class="record-title">{{item.event.title}}</text>
+        <text class="record-meta">{{item.dateLabel}}</text>
+        <text class="record-meta">{{item.event.location}}</text>
+      </view>
+      <text class="record-arrow" aria-hidden="true">›</text>
+    </navigator>
+  </block>
+  <view wx:else class="records-empty">
+    <text class="empty-title">还没有活动报名</text>
+    <navigator class="empty-action" url="/pages/events/index" open-type="switchTab" hover-class="record-hover">查看活动</navigator>
+  </view>
+</view>

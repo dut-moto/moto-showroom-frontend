@@ -1,0 +1,22 @@
+<view class="records-page">
+  <view wx:if="{{!signedIn}}" class="records-empty">
+    <text class="empty-title">登录后查看收藏</text>
+    <button class="empty-action" bindtap="openLogin">去登录</button>
+  </view>
+  <block wx:elif="{{bikes.length}}">
+    <text class="record-count">{{bikes.length}} 辆已收藏</text>
+    <navigator wx:for="{{bikes}}" wx:key="id" class="record-card" url="/pages/bike-detail/index?id={{item.id}}" hover-class="record-hover">
+      <image class="record-image" src="{{item.image}}" lazy-load="{{true}}" mode="aspectFill" data-index="{{index}}" binderror="onImageError" />
+      <view class="record-content">
+        <text class="record-title">{{item.name}}</text>
+        <text class="record-meta">{{item.type}} · {{item.displacement}}</text>
+        <text class="record-price">¥{{item.price}}</text>
+      </view>
+      <text class="record-arrow" aria-hidden="true">›</text>
+    </navigator>
+  </block>
+  <view wx:else class="records-empty">
+    <text class="empty-title">还没有收藏的车型</text>
+    <navigator class="empty-action" url="/pages/bikes/index" open-type="switchTab" hover-class="record-hover">浏览车型</navigator>
+  </view>
+</view>

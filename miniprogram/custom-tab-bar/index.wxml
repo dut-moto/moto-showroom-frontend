@@ -1,0 +1,6 @@
+<view class="tabs">
+  <view wx:for="{{tabs}}" wx:key="route" class="tab {{selected === item.route ? 'is-current' : ''}}" data-route="{{item.route}}" bindtap="switchTab" aria-role="button" aria-label="{{item.label}}">
+    <view class="indicator"></view>
+    <view class="tab-label">{{item.label}}</view>
+  </view>
+</view>

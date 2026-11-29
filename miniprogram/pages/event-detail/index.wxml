@@ -1,0 +1,101 @@
+<block wx:if="{{event}}">
+  <view class="event-detail {{showForm ? 'event-detail-with-form' : ''}}">
+    <view class="detail-image-frame">
+      <image
+        class="detail-image"
+        src="{{imageFailed ? '/assets/fallback.jpg' : event.image}}"
+        mode="aspectFill"
+        binderror="handleImageError"
+      />
+      <text class="detail-image-tag">{{event.category}}</text>
+    </view>
+
+    <view class="detail-content">
+      <view class="detail-headline">
+        <text class="detail-title">{{event.title}}</text>
+        <view class="detail-heading-meta">
+          <text>{{event.district}} · 大连</text>
+          <text class="detail-status detail-status-{{status}}">{{statusLabel}}</text>
+        </view>
+      </view>
+
+      <view class="detail-facts">
+        <view class="detail-fact">
+          <text class="detail-fact-label">活动时间</text>
+          <text class="detail-fact-value">{{dateText}}　{{timeText}}</text>
+        </view>
+        <view class="detail-fact">
+          <text class="detail-fact-label">集合地点</text>
+          <text class="detail-fact-value">{{event.location}}</text>
+        </view>
+        <view class="detail-fact">
+          <text class="detail-fact-label">活动名额</text>
+          <text class="detail-fact-value">{{event.capacity}} 人</text>
+        </view>
+        <view wx:if="{{status === 'open' || status === 'upcoming'}}" class="detail-fact">
+          <text class="detail-fact-label">{{status === 'upcoming' ? '报名开放' : '报名截止'}}</text>
+          <text class="detail-fact-value">{{signupDateText}}</text>
+        </view>
+      </view>
+
+      <view class="detail-section">
+        <text class="detail-section-title">活动介绍</text>
+        <text class="detail-description">{{event.description}}</text>
+      </view>
+
+      <view class="detail-section">
+        <text class="detail-section-title">活动安排</text>
+        <view class="detail-agenda">
+          <view class="detail-agenda-item" wx:for="{{event.agenda}}" wx:key="*this">
+            <view class="detail-agenda-dot" aria-hidden="true"></view>
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <form wx:if="{{showForm}}" id="event-signup" class="detail-signup-form" bindsubmit="submitSignup">
+        <view class="signup-form-heading">
+          <text class="detail-section-title">报名信息</text>
+          <view aria-role="button" class="signup-form-close" bindtap="closeSignupForm">收起</view>
+        </view>
+        <label for="signup-name" class="signup-label">姓名</label>
+        <input
+          class="signup-input"
+          id="signup-name"
+          value="{{name}}"
+          placeholder="请输入姓名"
+          maxlength="30"
+          bindinput="handleNameInput"
+        />
+        <label for="signup-phone" class="signup-label">手机号</label>
+        <input
+          class="signup-input"
+          id="signup-phone"
+          type="number"
+          value="{{phone}}"
+          placeholder="请输入手机号"
+          maxlength="11"
+          bindinput="handlePhoneInput"
+        />
+        <text wx:if="{{formError}}" class="signup-error">{{formError}}</text>
+        <button class="signup-action signup-submit {{submitting ? 'signup-disabled' : ''}}" form-type="submit" loading="{{submitting}}" disabled="{{submitting}}">
+          确认报名
+        </button>
+      </form>
+    </view>
+  </view>
+
+  <view wx:if="{{!showForm}}" class="detail-actionbar">
+    <text class="detail-action-caption {{status === 'open' ? 'detail-action-caption-open' : ''}}">
+      {{status === 'open' ? '剩余 ' + seats + ' 个名额' : statusMessage}}
+    </text>
+    <button class="signup-action {{status === 'open' ? '' : 'signup-disabled'}}" disabled="{{status !== 'open'}}" bindtap="startSignup">
+      {{status === 'open' ? '立即报名' : statusLabel}}
+    </button>
+  </view>
+</block>
+
+<view wx:else class="detail-missing">
+  <text>未找到该活动</text>
+  <button class="signup-action" bindtap="goToEvents">查看其他活动</button>
+</view>

@@ -1,0 +1,243 @@
+page {
+  background: #f6f3ed;
+  color: #171b19;
+}
+
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.conversation {
+  flex: 1;
+  min-height: 0;
+}
+
+.conversation-inner {
+  padding: 26rpx 32rpx 32rpx;
+}
+
+.advisor-intro {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 36rpx;
+  border-radius: 24rpx;
+  background: #232c25;
+  color: #fffdf8;
+}
+
+.advisor-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76rpx;
+  height: 76rpx;
+  flex: none;
+  border-radius: 20rpx;
+  background: #a94226;
+}
+
+.mark-bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34rpx;
+  height: 25rpx;
+  border: 3rpx solid #fffdf8;
+  border-radius: 9rpx;
+  box-sizing: border-box;
+}
+
+.mark-bubble::after {
+  position: absolute;
+  bottom: -6rpx;
+  left: 5rpx;
+  width: 7rpx;
+  height: 7rpx;
+  transform: skewY(-42deg);
+  border-bottom: 3rpx solid #fffdf8;
+  border-left: 3rpx solid #fffdf8;
+  background: #a94226;
+  content: '';
+}
+
+.mark-dots {
+  width: 3rpx;
+  height: 3rpx;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: -6rpx 0 #fffdf8, 6rpx 0 #fffdf8;
+}
+
+.intro-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 26rpx;
+}
+
+.message:last-child {
+  margin-bottom: 0;
+}
+
+.message-visitor {
+  align-items: flex-end;
+}
+
+.message-name {
+  margin: 0 0 9rpx 3rpx;
+  color: #62665c;
+  font-size: 22rpx;
+}
+
+.message-bubble {
+  max-width: 92%;
+  box-sizing: border-box;
+  padding: 21rpx 25rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 5rpx 22rpx 22rpx 22rpx;
+  background: #fffdf8;
+}
+
+.message-visitor .message-bubble {
+  max-width: 82%;
+  border-color: #a94226;
+  border-radius: 22rpx 5rpx 22rpx 22rpx;
+  background: #a94226;
+  color: #fffdf8;
+}
+
+.message-copy {
+  font-size: 28rpx;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.recommendations {
+  margin-top: 16rpx;
+}
+
+.recommendation {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 12rpx 0 0;
+  padding: 11rpx 16rpx 11rpx 11rpx;
+  border-radius: 13rpx;
+  background: #f6f3ed;
+  color: #171b19;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.recommendation-photo {
+  width: 112rpx;
+  height: 73rpx;
+  flex: none;
+  border-radius: 8rpx;
+  background: #e5ded3;
+}
+
+.recommendation-info {
+  min-width: 0;
+  flex: 1;
+  margin: 0 16rpx;
+}
+
+.recommendation-name {
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.recommendation-details {
+  margin-top: 4rpx;
+  color: #62665c;
+  font-size: 21rpx;
+}
+
+.recommendation-arrow {
+  width: 12rpx;
+  height: 12rpx;
+  flex: none;
+  transform: rotate(45deg);
+  border-top: 3rpx solid #a94226;
+  border-right: 3rpx solid #a94226;
+}
+
+.composer {
+  position: relative;
+  flex: none;
+  padding: 17rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid #e5ded3;
+  background: #fffdf8;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 15rpx;
+}
+
+.suggestion {
+  margin: 0;
+  padding: 0 15rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 999rpx;
+  background: #f6f3ed;
+  color: #4a4d43;
+  font-size: 22rpx;
+  line-height: 52rpx;
+}
+
+.composer-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.composer-input {
+  min-width: 0;
+  height: 76rpx;
+  flex: 1;
+  padding: 0 20rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 13rpx;
+  background: #f6f3ed;
+  color: #171b19;
+  font-size: 27rpx;
+}
+
+.input-placeholder {
+  color: #62665c;
+}
+
+.send-button {
+  height: 76rpx;
+  flex: none;
+  margin: 0;
+  padding: 0 26rpx;
+  border-radius: 13rpx;
+  background: #a94226;
+  color: #fffdf8;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 76rpx;
+}
+
+.send-button-disabled {
+  background: #efeae2;
+  color: #62665c;
+}

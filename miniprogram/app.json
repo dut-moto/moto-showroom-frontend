@@ -1,0 +1,36 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/bikes/index",
+    "pages/events/index",
+    "pages/profile/index",
+    "pages/bike-detail/index",
+    "pages/event-detail/index",
+    "pages/login/index",
+    "pages/favorites/index",
+    "pages/registrations/index",
+    "pages/chat/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "海岸机车",
+    "navigationBarBackgroundColor": "#f6f3ed",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f3ed",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#62665c",
+    "selectedColor": "#a94226",
+    "backgroundColor": "#fffdf8",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/bikes/index", "text": "车型" },
+      { "pagePath": "pages/events/index", "text": "活动" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

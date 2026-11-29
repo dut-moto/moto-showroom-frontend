@@ -1,0 +1,162 @@
+.account-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 28rpx 32rpx calc(118rpx + env(safe-area-inset-bottom));
+  background: #f6f3ed;
+  color: #171b19;
+}
+
+.member-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 320rpx;
+  margin-bottom: 30rpx;
+  border-radius: 24rpx;
+  background: #222821;
+  color: #fffdf8;
+}
+
+.member-image,
+.member-scrim {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.member-scrim {
+  background: linear-gradient(93deg, rgba(14, 22, 19, .94), rgba(14, 22, 19, .52) 62%, rgba(14, 22, 19, .12));
+}
+
+.member-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 320rpx;
+  padding: 38rpx;
+  box-sizing: border-box;
+}
+
+.member-brand {
+  margin-bottom: 14rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+}
+
+.member-title {
+  margin-bottom: 32rpx;
+  font-size: 44rpx;
+  line-height: 1.18;
+  font-weight: 750;
+}
+
+.member-status {
+  color: #f1e4cf;
+  font-size: 25rpx;
+}
+
+.member-login,
+.account-tool,
+.sign-out {
+  margin: 0;
+  border: 0;
+  font-size: 28rpx;
+}
+
+.member-login::after,
+.account-tool::after,
+.sign-out::after {
+  border: 0;
+}
+
+.member-login {
+  padding: 0 28rpx;
+  border-radius: 8rpx;
+  background: #a94226;
+  color: #fffdf8;
+  line-height: 72rpx;
+  font-weight: 700;
+}
+
+.account-tools {
+  padding: 0 24rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 20rpx;
+  background: #fffdf8;
+}
+
+.account-tool {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 22rpx 0;
+  line-height: 1.2;
+  background: transparent;
+  color: #171b19;
+  text-align: left;
+}
+
+.account-tool + .account-tool {
+  border-top: 1rpx solid #e5ded3;
+}
+
+.tool-label {
+  flex: 1;
+  font-weight: 660;
+}
+
+.tool-count,
+.tool-arrow {
+  color: #62665c;
+}
+
+.tool-count {
+  font-size: 24rpx;
+}
+
+.tool-arrow {
+  margin-left: 20rpx;
+  font-size: 40rpx;
+}
+
+.tool-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 23rpx;
+  border-radius: 12rpx;
+  background: #f2e4da;
+  color: #a94226;
+}
+
+.favorite-icon {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.ticket-icon-line {
+  width: 24rpx;
+  height: 29rpx;
+  border: 2rpx solid #a94226;
+  border-radius: 4rpx;
+  background: linear-gradient(#a94226, #a94226) center 9rpx / 14rpx 2rpx no-repeat,
+    linear-gradient(#a94226, #a94226) center 16rpx / 14rpx 2rpx no-repeat;
+}
+
+.sign-out {
+  width: 100%;
+  margin-top: 30rpx;
+  padding: 0;
+  border: 1rpx solid #e5ded3;
+  border-radius: 12rpx;
+  color: #a94226;
+  background: #fffdf8;
+  line-height: 80rpx;
+  font-weight: 650;
+}

@@ -1,0 +1,153 @@
+.catalog {
+  padding-top: 28rpx;
+}
+
+.catalog-search {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  height: 81rpx;
+  margin-top: 25rpx;
+  padding: 0 24rpx;
+  border: 1rpx solid #ded5c9;
+  border-radius: 9rpx;
+  background: #fffdf8;
+}
+
+.search-symbol {
+  position: relative;
+  flex: 0 0 21rpx;
+  width: 21rpx;
+  height: 21rpx;
+  border: 2rpx solid #62665c;
+  border-radius: 50%;
+}
+
+.search-symbol::after {
+  position: absolute;
+  right: -8rpx;
+  bottom: -4rpx;
+  width: 10rpx;
+  height: 2rpx;
+  background: #62665c;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.search-field {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.search-placeholder {
+  color: #62665c;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9rpx;
+  margin-top: 21rpx;
+}
+
+.filter {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 17rpx;
+  border: 1rpx solid #e2d8cb;
+  border-radius: 30rpx;
+  background: #fffdf8;
+  color: #393b36;
+  font-size: 22rpx;
+  line-height: 50rpx;
+}
+
+.filter-active {
+  border-color: #a94226;
+  background: #a94226;
+  color: #fffdf8;
+  font-weight: 700;
+}
+
+.results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 71rpx;
+  margin-top: 11rpx;
+  color: #62665c;
+  font-size: 24rpx;
+}
+
+.budget {
+  margin-left: auto;
+  color: #252822;
+  font-weight: 650;
+}
+
+.budget-label {
+  padding: 12rpx 4rpx 12rpx 16rpx;
+}
+
+.budget-chevron {
+  padding-left: 6rpx;
+  color: #a94226;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.bike-card {
+  overflow: hidden;
+  border: 1rpx solid #e5ded3;
+  border-radius: 12rpx;
+  background: #fffdf8;
+}
+
+.bike-photo {
+  display: block;
+  width: 100%;
+  height: 212rpx;
+  background: #eae4da;
+}
+
+.bike-content {
+  padding: 16rpx 18rpx 20rpx;
+}
+
+.bike-meta {
+  color: #62665c;
+  font-size: 22rpx;
+}
+
+.bike-name {
+  overflow: hidden;
+  margin-top: 6rpx;
+  font-size: 30rpx;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bike-price {
+  margin-top: 8rpx;
+  color: #a94226;
+  font-size: 29rpx;
+  font-weight: 750;
+}
+
+.catalog-end {
+  padding: 28rpx 0 8rpx;
+  color: #62665c;
+  font-size: 23rpx;
+  text-align: center;
+}
+
+.catalog-grid + .empty-state {
+  margin-top: 18rpx;
+}

@@ -1,0 +1,271 @@
+.event-detail {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding-bottom: calc(138rpx + env(safe-area-inset-bottom));
+  background: #f6f3ed;
+  color: #171b19;
+}
+
+.event-detail-with-form {
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.detail-image-frame {
+  position: relative;
+  height: 378rpx;
+  background: #e5ded3;
+}
+
+.detail-image {
+  width: 100%;
+  height: 100%;
+}
+
+.detail-image-tag {
+  position: absolute;
+  bottom: 24rpx;
+  left: 32rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 30rpx;
+  background: #fffdf8;
+  color: #9b3924;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.detail-content {
+  padding: 28rpx 32rpx 0;
+}
+
+.detail-headline {
+  margin-bottom: 26rpx;
+}
+
+.detail-title {
+  display: block;
+  font-size: 52rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1rpx;
+}
+
+.detail-heading-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  color: #62665c;
+  font-size: 26rpx;
+}
+
+.detail-status {
+  padding: 7rpx 16rpx;
+  border-radius: 30rpx;
+  background: #eee9e0;
+  color: #55594f;
+  font-size: 22rpx;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.detail-status-open,
+.detail-status-registered {
+  background: #e6eee6;
+  color: #366052;
+}
+
+.detail-status-full {
+  background: #f6e4d9;
+  color: #9b3924;
+}
+
+.detail-facts {
+  padding: 0 22rpx;
+  border: 1px solid #e5ded3;
+  border-radius: 20rpx;
+  background: #fffdf8;
+}
+
+.detail-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 18rpx 0;
+  font-size: 26rpx;
+  line-height: 1.45;
+}
+
+.detail-fact + .detail-fact {
+  border-top: 1px solid #e5ded3;
+}
+
+.detail-fact-label {
+  flex-shrink: 0;
+  color: #62665c;
+}
+
+.detail-fact-value {
+  font-weight: 650;
+  text-align: right;
+}
+
+.detail-section {
+  margin-top: 34rpx;
+}
+
+.detail-section-title {
+  display: block;
+  color: #171b19;
+  font-size: 34rpx;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.detail-description {
+  display: block;
+  margin-top: 12rpx;
+  color: #50554b;
+  font-size: 28rpx;
+  line-height: 1.7;
+}
+
+.detail-agenda {
+  margin-top: 12rpx;
+}
+
+.detail-agenda-item {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+  padding: 12rpx 0;
+  color: #50554b;
+  font-size: 27rpx;
+  line-height: 1.5;
+}
+
+.detail-agenda-dot {
+  flex: 0 0 10rpx;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #a94226;
+}
+
+.detail-actionbar {
+  position: fixed;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 18rpx 32rpx calc(18rpx + env(safe-area-inset-bottom));
+  border-top: 1px solid #e5ded3;
+  background: #fffdf8;
+}
+
+.detail-action-caption {
+  color: #62665c;
+  font-size: 25rpx;
+  line-height: 1.4;
+}
+
+.detail-action-caption-open {
+  color: #171b19;
+  font-weight: 700;
+}
+
+.signup-action {
+  min-width: 230rpx;
+  height: 82rpx;
+  margin: 0;
+  padding: 0 28rpx;
+  border: 0;
+  border-radius: 15rpx;
+  background: #a94226;
+  color: #fffdf8;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 82rpx;
+}
+
+.signup-action::after,
+.signup-form-close::after {
+  border: 0;
+}
+
+.signup-action.signup-disabled {
+  background: #eee9e0;
+  color: #62665c;
+}
+
+.detail-signup-form {
+  display: block;
+  margin-top: 34rpx;
+  padding: 22rpx 24rpx 26rpx;
+  border: 1px solid #e5ded3;
+  border-radius: 20rpx;
+  background: #fffdf8;
+}
+
+.signup-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.signup-form-close {
+  height: 56rpx;
+  margin: 0;
+  padding: 0 12rpx;
+  border: 0;
+  background: transparent;
+  color: #62665c;
+  font-size: 25rpx;
+  line-height: 56rpx;
+}
+
+.signup-label {
+  display: block;
+  margin: 18rpx 0 8rpx;
+  color: #171b19;
+  font-size: 26rpx;
+  font-weight: 650;
+}
+
+.signup-input {
+  height: 80rpx;
+  box-sizing: border-box;
+  padding: 0 18rpx;
+  border: 1px solid #e5ded3;
+  border-radius: 12rpx;
+  background: #f6f3ed;
+  color: #171b19;
+  font-size: 28rpx;
+}
+
+.signup-error {
+  display: block;
+  margin-top: 14rpx;
+  color: #9b3924;
+  font-size: 24rpx;
+}
+
+.signup-submit {
+  width: 100%;
+  margin-top: 24rpx;
+}
+
+.detail-missing {
+  display: flex;
+  min-height: 65vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22rpx;
+  color: #62665c;
+  font-size: 28rpx;
+}

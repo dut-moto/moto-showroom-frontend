@@ -1,0 +1,40 @@
+<view class="catalog page-pad with-tab">
+  <view class="page-title">车型展厅</view>
+  <view class="catalog-search">
+    <view class="search-symbol" aria-hidden="true"></view>
+    <input class="search-field" value="{{keyword}}" placeholder="搜索车型或排量" placeholder-class="search-placeholder" confirm-type="search" maxlength="30" bindinput="changeKeyword" aria-label="搜索车型或排量" />
+  </view>
+
+  <view class="filters" aria-label="按车系筛选">
+    <view aria-role="button" wx:for="{{types}}" wx:key="label" class="filter {{filterType === item.value ? 'filter-active' : ''}}" data-type="{{item.value}}" bindtap="changeType">{{item.label}}</view>
+  </view>
+
+  <view class="results-bar">
+    <text wx:if="{{!failed}}">{{total}} 款车型</text>
+    <picker class="budget" mode="selector" range="{{budgetOptions}}" value="{{budget}}" bindchange="changeBudget">
+      <view class="budget-label">{{budgetOptions[budget]}} <text class="budget-chevron" aria-hidden="true">⌄</text></view>
+    </picker>
+  </view>
+
+  <view wx:if="{{items.length}}" class="catalog-grid">
+    <view wx:for="{{items}}" wx:key="id" class="bike-card" data-id="{{item.id}}" bindtap="openBike" aria-role="link" aria-label="{{item.name}}，查看详情">
+      <image class="bike-photo" mode="aspectFill" src="{{item.image}}" data-index="{{index}}" binderror="useFallback" lazy-load aria-hidden="true" />
+      <view class="bike-content">
+        <view class="bike-meta">{{item.type}} · {{item.displacement}}</view>
+        <view class="bike-name">{{item.name}}</view>
+        <view class="bike-price">¥{{item.priceText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{failed}}" class="empty-state">
+    <view class="empty-title">车型加载失败</view>
+    <button class="action action-quiet" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:elif="{{!items.length}}" class="empty-state">
+    <view class="empty-title">没有匹配的车型</view>
+    <view class="empty-copy">试试更换关键词或筛选条件</view>
+    <button class="action action-quiet" bindtap="clearFilters">清除筛选</button>
+  </view>
+  <view wx:elif="{{items.length === total}}" class="catalog-end">已展示全部 {{total}} 款车型</view>
+</view>

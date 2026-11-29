@@ -1,0 +1,109 @@
+.records-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 28rpx 32rpx 60rpx;
+  background: #f6f3ed;
+  color: #171b19;
+}
+
+.record-count {
+  display: block;
+  margin: 6rpx 0 22rpx;
+  color: #62665c;
+  font-size: 25rpx;
+}
+
+.record-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 18rpx;
+  padding: 16rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 16rpx;
+  background: #fffdf8;
+  color: #171b19;
+}
+
+.record-hover {
+  opacity: .78;
+}
+
+.record-image {
+  flex: none;
+  width: 196rpx;
+  height: 144rpx;
+  border-radius: 10rpx;
+  background: #ebe4d9;
+}
+
+.record-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-title,
+.record-meta,
+.record-price {
+  display: block;
+}
+
+.record-title {
+  font-size: 30rpx;
+  line-height: 1.26;
+  font-weight: 740;
+}
+
+.record-meta {
+  margin-top: 9rpx;
+  color: #62665c;
+  font-size: 24rpx;
+  line-height: 1.44;
+}
+
+.record-price {
+  margin-top: 8rpx;
+  color: #a94226;
+  font-size: 28rpx;
+  font-weight: 720;
+}
+
+.record-arrow {
+  flex: none;
+  margin-right: 4rpx;
+  color: #62665c;
+  font-size: 36rpx;
+}
+
+.records-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26rpx;
+  padding: 76rpx 28rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 20rpx;
+  background: #fffdf8;
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 33rpx;
+  font-weight: 730;
+}
+
+.empty-action {
+  margin: 0;
+  padding: 0 30rpx;
+  border: 0;
+  border-radius: 8rpx;
+  background: #a94226;
+  color: #fffdf8;
+  line-height: 78rpx;
+  font-size: 27rpx;
+  font-weight: 660;
+}
+
+.empty-action::after {
+  border: 0;
+}

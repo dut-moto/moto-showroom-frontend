@@ -1,0 +1,44 @@
+<view class="event-list">
+  <view class="event-heading">
+    <view class="event-heading-main">
+      <text class="event-title">骑行活动</text>
+      <text class="event-city">大连</text>
+    </view>
+    <text class="event-subtitle">沿海骑行、控车练习与车友交流</text>
+  </view>
+
+  <block wx:if="{{events.length}}">
+    <navigator
+      wx:for="{{events}}"
+      wx:key="id"
+      class="event-card {{index === 0 ? 'event-card-featured' : ''}}"
+      url="/pages/event-detail/index?id={{item.id}}"
+      hover-class="event-card-pressed"
+    >
+      <view class="event-picture">
+        <image
+          class="event-image"
+          src="{{brokenImages[item.id] ? '/assets/fallback.jpg' : item.image}}"
+          mode="aspectFill"
+          lazy-load="{{index > 0}}"
+          data-id="{{item.id}}"
+          binderror="handleImageError"
+        />
+        <text wx:if="{{index === 0}}" class="event-photo-status event-status-{{item.status}}">{{item.statusLabel}}</text>
+      </view>
+      <view class="event-card-body">
+        <view class="event-card-line">
+          <text class="event-category">{{item.category}}</text>
+          <text wx:if="{{index > 0}}" class="event-status event-status-{{item.status}}">{{item.statusLabel}}</text>
+        </view>
+        <text class="event-card-title">{{item.title}}</text>
+        <view class="event-card-meta">
+          <text>{{item.dateText}} · {{item.district}}</text>
+          <view class="event-arrow" aria-hidden="true"></view>
+        </view>
+      </view>
+    </navigator>
+  </block>
+
+  <view wx:else class="event-list-empty">暂无骑行活动</view>
+</view>

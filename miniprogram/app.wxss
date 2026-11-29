@@ -1,0 +1,86 @@
+page {
+  background: #f6f3ed;
+  color: #171b19;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+}
+
+button {
+  font-family: inherit;
+}
+
+button::after {
+  border: 0;
+}
+
+.page-pad {
+  padding: 24rpx 32rpx 42rpx;
+}
+
+.with-tab {
+  padding-bottom: calc(130rpx + env(safe-area-inset-bottom));
+}
+
+.page-title {
+  font-size: 58rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -2rpx;
+}
+
+.section-title {
+  font-size: 37rpx;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.action {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 84rpx;
+  margin: 0;
+  padding: 0 25rpx;
+  background: #a94226;
+  color: #fffdf8;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.action-quiet {
+  color: #171b19;
+  background: #fffdf8;
+  border: 1rpx solid #d3c7b9;
+}
+
+.action[disabled] {
+  color: #62665c;
+  background: #e9e3d9;
+}
+
+.empty-state {
+  padding: 64rpx 32rpx;
+  background: #fffdf8;
+  border: 1rpx solid #e5ded3;
+  border-radius: 12rpx;
+  text-align: center;
+}
+
+.empty-state .action {
+  display: inline-flex;
+  margin-top: 24rpx;
+}
+
+.empty-title {
+  font-size: 34rpx;
+  font-weight: 750;
+}
+
+.empty-copy {
+  margin-top: 10rpx;
+  color: #62665c;
+}
