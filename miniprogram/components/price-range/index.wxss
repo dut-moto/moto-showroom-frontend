@@ -1,0 +1,131 @@
+.price-range {
+  box-sizing: border-box;
+  margin-top: 14rpx;
+  padding: 20rpx 24rpx 5rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 12rpx;
+  background: #fffdf8;
+  color: #171b19;
+}
+
+.price-heading {
+  display: block;
+  margin-bottom: 16rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.price-fields {
+  display: flex;
+  gap: 18rpx;
+}
+
+.price-field {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+
+.price-label {
+  display: block;
+  padding-left: 2rpx;
+  margin-bottom: 6rpx;
+  color: #62665c;
+  font-size: 21rpx;
+  line-height: 1.3;
+}
+
+.price-input {
+  display: flex;
+  align-items: center;
+  gap: 7rpx;
+  height: 61rpx;
+  padding: 0 14rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 8rpx;
+  background: #f6f3ed;
+}
+
+.price-unit {
+  color: #a94226;
+  font-size: 25rpx;
+  font-weight: 650;
+}
+
+.price-value {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  color: #171b19;
+  font-size: 26rpx;
+  font-weight: 650;
+}
+
+.price-placeholder {
+  color: #62665c;
+}
+
+.price-error {
+  margin-top: 10rpx;
+  color: #a94226;
+  font-size: 22rpx;
+}
+
+.price-surface {
+  position: relative;
+  height: 68rpx;
+  margin: 2rpx -12rpx 0;
+}
+
+.price-rail {
+  position: absolute;
+  top: 32rpx;
+  right: 27rpx;
+  left: 27rpx;
+  height: 5rpx;
+  border-radius: 999rpx;
+  background: #e5ded3;
+}
+
+.price-selection {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999rpx;
+  background: #a94226;
+}
+
+.price-thumb {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54rpx;
+  height: 54rpx;
+  transform: translate(-50%, -50%);
+}
+
+.price-thumb::after {
+  width: 29rpx;
+  height: 29rpx;
+  box-sizing: border-box;
+  border: 3rpx solid #a94226;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 2rpx 8rpx rgba(62, 34, 21, .15);
+  content: '';
+}
+
+.price-thumb-max {
+  z-index: 1;
+}
+
+.price-thumb-active {
+  z-index: 2;
+}
+
+.price-thumb-active::after {
+  border-width: 5rpx;
+}

@@ -1,0 +1,28 @@
+<view class="price-range">
+  <text class="price-heading">预估价格</text>
+  <view class="price-fields">
+    <label class="price-field" for="range-minimum">
+      <text class="price-label">最低价</text>
+      <view class="price-input">
+        <text class="price-unit" aria-hidden="true">¥</text>
+        <input id="range-minimum" class="price-value" value="{{minimumText}}" type="digit" maxlength="15" disabled="{{rangeLimit === 0}}" data-handle="minimum" confirm-type="done" bindinput="onFieldInput" bindblur="onFieldCommit" bindconfirm="onFieldCommit" aria-label="最低价，单位元" />
+      </view>
+    </label>
+    <label class="price-field" for="range-maximum">
+      <text class="price-label">最高价</text>
+      <view class="price-input">
+        <text class="price-unit" aria-hidden="true">¥</text>
+        <input id="range-maximum" class="price-value" value="{{maximumText}}" placeholder="不限" placeholder-class="price-placeholder" type="digit" maxlength="15" disabled="{{rangeLimit === 0}}" data-handle="maximum" confirm-type="done" bindinput="onFieldInput" bindblur="onFieldCommit" bindconfirm="onFieldCommit" aria-label="最高价，单位元，留空表示不限" />
+      </view>
+    </label>
+  </view>
+  <view wx:if="{{inputError}}" class="price-error" aria-live="polite">{{inputError}}</view>
+
+  <view class="price-surface" bindtouchstart="onTouchStart" catchtouchmove="onTouchMove" bindtouchend="onTouchEnd" bindtouchcancel="onTouchCancel" aria-hidden="true">
+    <view class="price-rail">
+      <view class="price-selection" style="left:{{minimumPercent}}%;right:{{100 - maximumPercent}}%;"></view>
+      <view class="price-thumb price-thumb-min {{activeHandle === 'minimum' ? 'price-thumb-active' : ''}}" style="left:{{minimumPercent}}%;" data-handle="minimum"></view>
+      <view class="price-thumb price-thumb-max {{activeHandle === 'maximum' ? 'price-thumb-active' : ''}}" style="left:{{maximumPercent}}%;" data-handle="maximum"></view>
+    </view>
+  </view>
+</view>

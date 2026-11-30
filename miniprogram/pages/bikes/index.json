@@ -1,1 +1,7 @@
-{ "navigationBarTitleText": "车型", "enablePullDownRefresh": true }
+{
+  "navigationBarTitleText": "车型",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "price-range": "/components/price-range/index"
+  }
+}

@@ -74,26 +74,9 @@
 .results-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 71rpx;
-  margin-top: 11rpx;
+  min-height: 64rpx;
   color: #62665c;
   font-size: 24rpx;
-}
-
-.budget {
-  margin-left: auto;
-  color: #252822;
-  font-weight: 650;
-}
-
-.budget-label {
-  padding: 12rpx 4rpx 12rpx 16rpx;
-}
-
-.budget-chevron {
-  padding-left: 6rpx;
-  color: #a94226;
 }
 
 .catalog-grid {

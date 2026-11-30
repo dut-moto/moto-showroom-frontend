@@ -177,23 +177,16 @@ export function formatPrice(price: number): string {
 interface BikeFilters {
   keyword: string
   type: string
-  budget: number
+  minPrice?: number
+  maxPrice?: number
 }
-
-export const budgets = [
-  { label: '全部价位' },
-  { label: '2 万元以下', max: 1999999 },
-  { label: '2–4 万元', min: 2000000, max: 4000000 },
-  { label: '4 万元以上', min: 4000001 },
-]
 
 export async function listBikes(filters: BikeFilters, page: number, pageSize: number) {
   const data: Record<string, string | number> = { page, pageSize }
-  const { min, max } = budgets[filters.budget] || budgets[0]
   if (filters.keyword.trim()) data.keyword = filters.keyword.trim()
   if (filters.type) data.series = filters.type
-  if (min !== undefined) data.minPrice = min
-  if (max !== undefined) data.maxPrice = max
+  if (filters.minPrice !== undefined) data.minPrice = filters.minPrice
+  if (filters.maxPrice !== undefined) data.maxPrice = filters.maxPrice
   const result = await request<ApiPage<BikeSummary>>('/bikes', { data })
   return { items: result.list.map(item => toBike(item)), total: result.total }
 }
@@ -208,7 +201,7 @@ export function getBikes(): Promise<Bike[]> {
 }
 
 async function loadCatalog(): Promise<Bike[]> {
-  const filters = { keyword: '', type: '', budget: 0 }
+  const filters = { keyword: '', type: '' }
   const pageSize = 100
   const result: Bike[] = []
   for (let page = 1; ; page += 1) {

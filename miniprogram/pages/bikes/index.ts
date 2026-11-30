@@ -1,4 +1,4 @@
-import { budgets, formatPrice, getBikes, listBikes, selectTab } from '../../services/showroom'
+import { formatPrice, getBikes, listBikes, selectTab } from '../../services/showroom'
 import type { Bike } from '../../services/showroom'
 
 interface CatalogBike extends Bike {
@@ -7,16 +7,29 @@ interface CatalogBike extends Bike {
 
 const pageSize = 6
 const fallback = '/assets/fallback.jpg'
-let requestId = 0
-let searchTimer: ReturnType<typeof setTimeout> | undefined
+const defaultPriceLimit = 10_000_000
+const defaultPriceStep = 50_000
+
+function priceScale(requiredLimit: number) {
+  const target = Math.max(defaultPriceLimit, requiredLimit)
+  const priceStep = Math.max(defaultPriceStep, 10 ** Math.floor(Math.log10(target / 200)))
+  const rounding = Math.max(1_000_000, priceStep * 10)
+  return { priceLimit: Math.ceil(target / rounding) * rounding, priceStep }
+}
 
 Page({
+  active: true,
+  requestId: 0,
+  searchTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+
   data: {
     types: [{ label: '全部', value: '' }],
-    budgetOptions: budgets.map(budget => budget.label),
     keyword: '',
     filterType: '',
-    budget: 0,
+    minPrice: 0,
+    maxPrice: null as number | null,
+    priceLimit: defaultPriceLimit,
+    priceStep: defaultPriceStep,
     items: [] as CatalogBike[],
     total: 0,
     page: 0,
@@ -30,12 +43,12 @@ Page({
 
   onLoad() {
     void this.loadBikes(1)
-    void this.loadTypes()
+    void this.loadCatalogFilters()
   },
 
   async onPullDownRefresh() {
     try {
-      await Promise.all([this.loadBikes(1), this.loadTypes()])
+      await Promise.all([this.reloadBikes(), this.loadCatalogFilters()])
     } finally {
       wx.stopPullDownRefresh()
     }
@@ -47,18 +60,22 @@ Page({
   },
 
   onUnload() {
-    if (searchTimer !== undefined) clearTimeout(searchTimer)
-    requestId += 1
+    this.active = false
+    this.cancelSearch()
   },
 
-  async loadTypes() {
+  async loadCatalogFilters() {
     try {
       const catalog = await getBikes()
+      if (!this.active) return
       const types = new Map(catalog.map(bike => [bike.series, bike.type]))
       const selected = this.data.types.find(type => type.value === this.data.filterType)
       if (selected?.value && !types.has(selected.value)) types.set(selected.value, selected.label)
+      const highest = catalog.reduce((price, bike) => Math.max(price, Math.round(bike.price * 100)), 0)
+      const { minPrice, maxPrice } = this.data
       this.setData({
         types: [{ label: '全部', value: '' }, ...Array.from(types, ([value, label]) => ({ label, value }))],
+        ...priceScale(Math.max(highest + 1, minPrice, (maxPrice ?? -1) + 1)),
       })
     } catch {
       // The list itself can still load and be searched.
@@ -66,16 +83,21 @@ Page({
   },
 
   async loadBikes(page: number) {
-    const id = ++requestId
-    const { keyword, filterType, budget } = this.data
+    const id = ++this.requestId
+    const { keyword, filterType, minPrice, maxPrice } = this.data
     this.setData({
       loading: true,
       failed: false,
       ...(page === 1 ? { items: [], page: 0, total: 0 } : {}),
     })
     try {
-      const { items, total } = await listBikes({ keyword, type: filterType, budget }, page, pageSize)
-      if (id !== requestId) return
+      const { items, total } = await listBikes({
+        keyword,
+        type: filterType,
+        minPrice: minPrice || undefined,
+        maxPrice: maxPrice ?? undefined,
+      }, page, pageSize)
+      if (!this.active || id !== this.requestId) return
       const cards = items.map(bike => ({ ...bike, priceText: formatPrice(bike.price) }))
       const seen = new Set(this.data.items.map(bike => bike.id))
       this.setData({
@@ -85,35 +107,53 @@ Page({
         loading: false,
       })
     } catch {
-      if (id === requestId) this.setData({ loading: false, failed: true })
+      if (this.active && id === this.requestId) this.setData({ loading: false, failed: true })
     }
   },
 
   retry() {
     void this.loadBikes(this.data.page + 1)
-    if (this.data.types.length === 1) void this.loadTypes()
+    if (this.data.types.length === 1) void this.loadCatalogFilters()
   },
 
   changeKeyword(event: WechatMiniprogram.CustomEvent<{ value: string }>) {
-    if (searchTimer !== undefined) clearTimeout(searchTimer)
-    requestId += 1
+    this.cancelSearch()
+    this.requestId += 1
     this.setData({ keyword: event.detail.value, loading: true })
-    searchTimer = setTimeout(() => { void this.loadBikes(1) }, 250)
+    this.searchTimer = setTimeout(() => { void this.reloadBikes() }, 250)
+  },
+
+  cancelSearch() {
+    if (this.searchTimer !== undefined) {
+      clearTimeout(this.searchTimer)
+      this.searchTimer = undefined
+    }
+  },
+
+  reloadBikes() {
+    this.cancelSearch()
+    return this.loadBikes(1)
   },
 
   changeType(event: WechatMiniprogram.BaseEvent) {
-    if (searchTimer !== undefined) clearTimeout(searchTimer)
-    this.setData({ filterType: event.currentTarget.dataset.type as string }, () => { void this.loadBikes(1) })
+    this.setData({ filterType: event.currentTarget.dataset.type as string })
+    void this.reloadBikes()
   },
 
-  changeBudget(event: WechatMiniprogram.CustomEvent<{ value: string }>) {
-    if (searchTimer !== undefined) clearTimeout(searchTimer)
-    this.setData({ budget: Number(event.detail.value) }, () => { void this.loadBikes(1) })
+  changePrice(event: WechatMiniprogram.CustomEvent<{ minimum: number; maximum: number }>) {
+    const { minimum, maximum } = event.detail
+    const { priceLimit } = this.data
+    if (!Number.isSafeInteger(minimum) || !Number.isSafeInteger(maximum)) return
+    if (minimum < 0 || maximum > priceLimit || minimum > maximum) return
+    const maxPrice = maximum === priceLimit ? null : maximum
+    if (minimum === this.data.minPrice && maxPrice === this.data.maxPrice) return
+    this.setData({ minPrice: minimum, maxPrice })
+    void this.reloadBikes()
   },
 
   clearFilters() {
-    if (searchTimer !== undefined) clearTimeout(searchTimer)
-    this.setData({ keyword: '', filterType: '', budget: 0 }, () => { void this.loadBikes(1) })
+    this.setData({ keyword: '', filterType: '', minPrice: 0, maxPrice: null })
+    void this.reloadBikes()
   },
 
   openBike(event: WechatMiniprogram.BaseEvent) {

@@ -9,11 +9,10 @@
     <view aria-role="button" wx:for="{{types}}" wx:key="label" class="filter {{filterType === item.value ? 'filter-active' : ''}}" data-type="{{item.value}}" bindtap="changeType">{{item.label}}</view>
   </view>
 
+  <price-range limit="{{priceLimit}}" step="{{priceStep}}" minimum="{{minPrice}}" maximum="{{maxPrice === null ? priceLimit : maxPrice}}" bind:change="changePrice" />
+
   <view class="results-bar">
     <text wx:if="{{!failed && !loading}}">{{total}} 款车型</text>
-    <picker class="budget" mode="selector" range="{{budgetOptions}}" value="{{budget}}" bindchange="changeBudget">
-      <view class="budget-label">{{budgetOptions[budget]}} <text class="budget-chevron" aria-hidden="true">⌄</text></view>
-    </picker>
   </view>
 
   <view wx:if="{{items.length}}" class="catalog-grid">
