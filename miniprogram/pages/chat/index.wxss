@@ -86,10 +86,6 @@ page {
   margin-bottom: 26rpx;
 }
 
-.message:last-child {
-  margin-bottom: 0;
-}
-
 .message-visitor {
   align-items: flex-end;
 }
@@ -176,6 +172,38 @@ page {
   border-right: 3rpx solid #a94226;
 }
 
+.conversation-feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx 20rpx;
+  padding: 0 4rpx 18rpx;
+  color: #62665c;
+  font-size: 25rpx;
+  line-height: 1.4;
+}
+
+.feedback-action {
+  flex: none;
+  margin: 0;
+  padding: 0 18rpx;
+  border: 1rpx solid #e5ded3;
+  border-radius: 12rpx;
+  background: #fffdf8;
+  color: #a94226;
+  font-size: 24rpx;
+  line-height: 64rpx;
+}
+
+.feedback-action[disabled] {
+  color: #62665c;
+  background: #efeae2;
+}
+
+.conversation-end {
+  height: 1rpx;
+}
+
 .composer {
   position: relative;
   flex: none;
@@ -200,6 +228,17 @@ page {
   color: #4a4d43;
   font-size: 22rpx;
   line-height: 52rpx;
+}
+
+.suggestion-disabled {
+  color: #62665c;
+  opacity: .64;
+}
+
+.composer-error {
+  margin-bottom: 10rpx;
+  color: #a94226;
+  font-size: 24rpx;
 }
 
 .composer-row {

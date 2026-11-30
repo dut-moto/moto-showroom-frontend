@@ -1,4 +1,6 @@
-import { formatPrice, getBike, getBikes } from '../../services/showroom'
+import { advisorFailure, askAdvisor } from '../../services/advisor'
+import type { AdvisorFailure, AdvisorTurn } from '../../services/advisor'
+import { getBike, getSession, requireSession } from '../../services/showroom'
 import type { Bike } from '../../services/showroom'
 
 interface BikeCard {
@@ -15,148 +17,63 @@ interface Message {
   bikes: BikeCard[]
 }
 
-interface Answer {
+interface SubmittedQuestion {
+  messageId: string
   text: string
-  bikes: Bike[]
-  activeBikeId: string
+  bikeId: string
 }
 
 const initialSuggestions = ['有哪些车型？', '3 万元以内有哪些？', '新手怎么选？']
 const bikeSuggestions = ['这款车多少钱？', '排量和动力怎么样？', '座高和车重是多少？']
+const maxQuestionLength = 1000
 
-const facts = [
-  { match: /多少[钱元]|价格|报价|价位|指导价|售价|费用/, label: '参考价', value: (bike: Bike) => yuan(bike.price) },
-  { match: /排量|\bcc\b/i, label: '排量', value: (bike: Bike) => bike.displacement },
-  { match: /动力|马力|功率/, label: '最大功率', value: (bike: Bike) => bike.power },
-  { match: /座高|脚着地|坐高|坐垫|身高|座椅/, label: '座高', value: (bike: Bike) => bike.seatHeight },
-  { match: /车重|重量|多重|有多沉|\bkg\b/i, label: '车重', value: (bike: Bike) => bike.weight },
-  { match: /变速|自动|挡|档|传动/, label: '变速方式', value: (bike: Bike) => bike.transmission },
-  { match: /品牌|厂商/, label: '品牌', value: (bike: Bike) => bike.brand },
-  { match: /类型|车系|类别/, label: '车系', value: (bike: Bike) => bike.type },
-  { match: /发动机|气缸|单缸|双缸|引擎/, label: '发动机', value: (bike: Bike) => bike.engine },
-  { match: /油箱|油量/, label: '油箱容量', value: (bike: Bike) => bike.fuelCapacity },
-]
-
-function yuan(price: number): string {
-  return '¥' + formatPrice(price)
-}
-
-function normalizeName(name: string): string {
-  return name.trim().toLowerCase().replace(/[\s-]/g, '')
-}
-
-function mentionedBikes(text: string, bikes: Bike[]): Bike[] {
-  const query = normalizeName(text)
-  return bikes.filter((bike) => {
-    const name = normalizeName(bike.name)
-    const model = name.match(/[a-z]+\d+[a-z0-9]*$/)?.[0]
-    return query.includes(name) || (model !== undefined && query.includes(model))
-  })
+const failureCopy: Record<AdvisorFailure['kind'], string> = {
+  unauthorized: '登录后可继续咨询',
+  invalid: '请调整问题内容后再发送',
+  rateLimited: '咨询较多，请稍后重试',
+  unavailable: '车型顾问暂不可用，请稍后重试',
+  upstream: '车型顾问暂时无法回复，请重试',
+  network: '连接未完成，请重试',
+  service: '查询未完成，请重试',
 }
 
 function toBikeCard(bike: Bike): BikeCard {
   return { id: bike.id, name: bike.name, image: bike.image, details: [bike.type, bike.displacement].filter(Boolean).join(' · ') }
 }
 
-function namedFacts(bike: Bike, requested: typeof facts): string {
-  const values = requested.map(field => [field.label, field.value(bike)])
-  const shown = values.filter(([, value]) => value).map(([label, value]) => label + ' ' + value)
-  const missing = values.filter(([, value]) => !value).map(([label]) => label)
-  return [
-    ...(shown.length ? [shown.join(' · ') + '。'] : []),
-    ...(missing.length ? ['车型资料暂无' + missing.join('、') + '。'] : []),
-  ].join('\n')
-}
-
-async function answerQuestion(text: string, activeBikeId: string): Promise<Answer> {
-  const catalog = await getBikes()
-  const named = mentionedBikes(text, catalog)
-  const summary = named[0] || catalog.find(bike => bike.id === activeBikeId)
-  const requestedFacts = facts.filter(fact => fact.match.test(text))
-  const budget = text.match(/(\d+(?:\.\d+)?)\s*(万|千|元)\s*元?/)
-
-  if (budget && /预算|以内|以下|之内|推荐|有哪些|选/.test(text)) {
-    const unit = budget[2] === '万' ? 10000 : budget[2] === '千' ? 1000 : 1
-    const ceiling = Number(budget[1]) * unit
-    const matches = catalog.filter(item => item.price <= ceiling).sort((a, b) => a.price - b.price)
-    return {
-      text: matches.length
-        ? `参考价在 ${yuan(ceiling)} 以内的车型有 ${matches.length} 款。${matches.slice(0, 3).map(item => `${item.name} ${yuan(item.price)}`).join('，')}。`
-        : `暂无参考价在 ${yuan(ceiling)} 以内的车型。你也可以按车系查找。`,
-      bikes: matches.slice(0, 3),
-      activeBikeId: matches.length === 1 ? matches[0].id : '',
-    }
-  }
-
-  if (named.length > 1) {
-    const columns = requestedFacts.length ? requestedFacts : facts.slice(0, 3)
-    const items = (await Promise.all(named.slice(0, 3).map(item => getBike(item.id))))
-      .filter((item): item is Bike => !!item)
-    return {
-      text: items.length ? items.map(item => item.name + '\n' + namedFacts(item, columns)).join('\n\n') : '这些车型目前已下架。',
-      bikes: items,
-      activeBikeId: '',
-    }
-  }
-
-  if (summary && (requestedFacts.length || named.length || /这[款台辆]|介绍|参数|详情|新手|入门/.test(text))) {
-    const bike = await getBike(summary.id)
-    if (!bike) return { text: '该车型目前已下架。', bikes: [], activeBikeId: '' }
-    const fields = /新手|入门/.test(text) && !requestedFacts.length
-      ? facts.filter(field => ['排量', '座高', '车重'].includes(field.label))
-      : requestedFacts
-    const intro = [bike.type, bike.displacement, '参考价 ' + yuan(bike.price)].filter(Boolean).join(' · ')
-    return {
-      text: bike.name + '\n' + (fields.length ? namedFacts(bike, fields) : [intro, bike.description].filter(Boolean).join('\n')),
-      bikes: [bike],
-      activeBikeId: bike.id,
-    }
-  }
-
-  if (/新手|入门/.test(text)) {
-    return {
-      text: '第一次选车可以先比较座高、车重和排量。告诉我你在看哪款车，我可以查询车型资料。',
-      bikes: [],
-      activeBikeId: '',
-    }
-  }
-  if (requestedFacts.length) {
-    return { text: '你想了解哪款车？可以直接发送车型名称。', bikes: [], activeBikeId: '' }
-  }
-
-  const series = catalog.filter(item => text.includes(item.type) || text.toLowerCase().includes(item.series.toLowerCase()))
-  const seriesText = [...new Set(series.map(item => item.type))].join('、')
-  if (series.length || /哪些|车型推荐|车型选择|所有车型|有哪些车|你好|推荐/.test(text)) {
-    const items = series.length ? series : catalog
-    return {
-      text: items.length
-        ? `可查看${seriesText}车型共 ${items.length} 款。选一款查看详情，也可以发车型名称继续问。`
-        : '暂无上架车型。',
-      bikes: items.slice(0, 3),
-      activeBikeId: items.length === 1 ? items[0].id : '',
-    }
-  }
-
-  return {
-    text: '我可以查询车型的参考价、排量、座高和车重。告诉我车型名称，或者发一个预算，我帮你看看。',
-    bikes: [],
-    activeBikeId,
-  }
-}
-
 Page({
+  alive: true,
+  visible: false,
+  awaitingLogin: false,
+  nextMessageId: 1,
+  startBikeId: '',
+  historyUserId: undefined as number | undefined,
+  history: [] as AdvisorTurn[],
+  submitted: null as SubmittedQuestion | null,
+  retryUntil: 0,
+  retryTimer: undefined as number | undefined,
+
   data: {
     messages: [] as Message[],
     suggestions: initialSuggestions,
     draft: '',
     canSend: false,
     pending: false,
+    feedback: '',
+    retryLabel: '',
+    cooldown: 0,
+    inputError: '',
     scrollTarget: '',
     activeBikeId: '',
   },
 
-  async onLoad(options) {
+  onLoad(options) {
+    const bikeId = options.bikeId && /^[1-9]\d*$/.test(options.bikeId) ? options.bikeId : ''
+    this.startBikeId = bikeId
+    this.historyUserId = getSession()?.user.id
     this.setData({
+      activeBikeId: bikeId,
+      suggestions: bikeId ? bikeSuggestions : initialSuggestions,
       messages: [{
         id: 'message-0',
         role: 'advisor',
@@ -164,32 +81,44 @@ Page({
         bikes: [],
       }],
     })
-    if (!options.bikeId) return
-    this.setData({ pending: true })
+    if (bikeId) void this.loadIntroBike(bikeId)
+  },
+
+  onShow() {
+    this.visible = true
+    if (this.resetForAccount(getSession()?.user.id)) return
+    if (this.retryUntil) this.updateCooldown()
+    if (!this.awaitingLogin) return
+    this.awaitingLogin = false
+    if (getSession()) void this.runQuestion()
+  },
+
+  onHide() {
+    this.visible = false
+  },
+
+  onUnload() {
+    this.alive = false
+    if (this.retryTimer !== undefined) clearTimeout(this.retryTimer)
+  },
+
+  async loadIntroBike(id: string) {
     try {
-      const bike = await getBike(options.bikeId)
-      if (bike) {
+      const bike = await getBike(id)
+      if (bike && this.alive) {
         this.setData({
-          activeBikeId: bike.id,
-          suggestions: bikeSuggestions,
-          messages: [{
-            id: 'message-0',
-            role: 'advisor',
-            text: `你正在了解 ${bike.name}。想看参考价、动力，还是座高和车重？`,
-            bikes: [toBikeCard(bike)],
-          }],
+          'messages[0].text': `你正在了解 ${bike.name}。想看参考价、动力，还是座高和车重？`,
+          'messages[0].bikes': [toBikeCard(bike)],
         })
       }
     } catch {
-      wx.showToast({ title: '车型资料暂不可用', icon: 'none' })
-    } finally {
-      this.setData({ pending: false })
+      // The conversation remains available if the preview cannot be loaded.
     }
   },
 
   onInput(event: WechatMiniprogram.Input) {
     const draft = event.detail.value
-    this.setData({ draft, canSend: Boolean(draft.trim()) })
+    this.setData({ draft, canSend: Boolean(draft.trim()), inputError: '' })
   },
 
   onConfirm(event: WechatMiniprogram.InputConfirm) {
@@ -204,33 +133,133 @@ Page({
     this.sendMessage(event.currentTarget.dataset.question)
   },
 
-  async sendMessage(raw: string) {
+  scrollToBottom() {
+    if (!this.alive) return
+    this.setData({ scrollTarget: '' }, () => {
+      if (this.alive) this.setData({ scrollTarget: 'conversation-end' })
+    })
+  },
+
+  sendMessage(raw: string) {
     const question = raw.trim()
-    if (!question || this.data.pending) return
-    this.setData({ pending: true })
+    if (!question || this.data.pending || Date.now() < this.retryUntil) return
+    if (this.resetForAccount(getSession()?.user.id)) return
+    if (Array.from(question).length > maxQuestionLength) {
+      this.setData({ inputError: '问题请控制在 1000 字以内' })
+      return
+    }
+    const message: Message = { id: `message-${this.nextMessageId++}`, role: 'visitor', text: question, bikes: [] }
+    this.submitted = { messageId: message.id, text: question, bikeId: this.data.activeBikeId }
+    this.setData({ messages: this.data.messages.concat(message), draft: '', canSend: false, inputError: '' })
+    void this.runQuestion()
+  },
+
+  retryQuestion() {
+    void this.runQuestion()
+  },
+
+  openLogin() {
+    if (this.visible) this.awaitingLogin = !requireSession()
+  },
+
+  resetForAccount(userId: number | undefined): boolean {
+    if (userId === undefined || this.historyUserId === undefined || userId === this.historyUserId) return false
+    this.historyUserId = userId
+    this.history = []
+    this.submitted = null
+    this.awaitingLogin = false
+    this.retryUntil = 0
+    this.updateCooldown()
+    this.setData({
+      messages: this.data.messages.slice(0, 1),
+      activeBikeId: this.startBikeId,
+      suggestions: this.startBikeId ? bikeSuggestions : initialSuggestions,
+      draft: '',
+      canSend: false,
+      pending: false,
+      feedback: '',
+      retryLabel: '',
+      inputError: '',
+      scrollTarget: '',
+    })
+    return true
+  },
+
+  updateCooldown() {
+    if (this.retryTimer !== undefined) {
+      clearTimeout(this.retryTimer)
+      this.retryTimer = undefined
+    }
+    const remaining = Math.max(0, Math.ceil((this.retryUntil - Date.now()) / 1000))
+    this.setData({ cooldown: remaining })
+    if (remaining) this.retryTimer = setTimeout(() => this.updateCooldown(), 1000)
+  },
+
+  async runQuestion() {
+    const submitted = this.submitted
+    if (!submitted || this.data.pending || Date.now() < this.retryUntil) return
+    const session = getSession()
+    if (!session) {
+      this.setData({ feedback: failureCopy.unauthorized, retryLabel: '去登录' }, () => this.scrollToBottom())
+      this.openLogin()
+      return
+    }
+
+    if (this.resetForAccount(session.user.id)) return
+    this.historyUserId = session.user.id
+    const question = submitted.text
+    this.setData({ pending: true, feedback: '', retryLabel: '' }, () => this.scrollToBottom())
+
     try {
-      const answer = await answerQuestion(question, this.data.activeBikeId)
-      const nextIndex = this.data.messages.length
-      const replyId = `message-${nextIndex + 1}`
+      const reply = await askAdvisor(question, submitted.bikeId, this.history)
+      if (!this.alive || submitted !== this.submitted || this.resetForAccount(getSession()?.user.id)) return
+      this.history = this.history.concat([
+        { role: 'user', content: question },
+        { role: 'assistant', content: reply.text },
+      ]).slice(-10)
+      this.submitted = null
+      const message: Message = { id: `message-${this.nextMessageId++}`, role: 'advisor', text: reply.text, bikes: [] }
       this.setData({
-        messages: this.data.messages.concat([
-          { id: `message-${nextIndex}`, role: 'visitor', text: question, bikes: [] },
-          { id: replyId, role: 'advisor', text: answer.text, bikes: answer.bikes.map(toBikeCard) },
-        ]),
-        draft: '',
-        canSend: false,
-        suggestions: answer.activeBikeId ? bikeSuggestions : initialSuggestions,
-        activeBikeId: answer.activeBikeId,
-      }, () => this.setData({ scrollTarget: replyId }))
-    } catch {
-      wx.showToast({ title: '查询未完成，请重试', icon: 'none' })
-    } finally {
-      this.setData({ pending: false })
+        messages: this.data.messages.concat(message),
+        activeBikeId: reply.activeBikeId,
+        suggestions: reply.activeBikeId ? bikeSuggestions : initialSuggestions,
+        pending: false,
+      }, () => this.scrollToBottom())
+      if (reply.bikeIds.length) void this.loadReplyBikes(message.id, reply.bikeIds, session.user.id)
+    } catch (error) {
+      if (!this.alive || submitted !== this.submitted || this.resetForAccount(getSession()?.user.id)) return
+      const failure = advisorFailure(error)
+      const needsLogin = failure.kind === 'unauthorized' && !getSession()
+      const feedback = failure.kind === 'unauthorized' && !needsLogin ? '登录状态已更新，请重试' : failureCopy[failure.kind]
+      const retryLabel = needsLogin ? '去登录' : failure.kind === 'invalid' ? '' : '重试'
+      this.setData({ pending: false, feedback, retryLabel }, () => this.scrollToBottom())
+      if (needsLogin) this.openLogin()
+      if (failure.kind === 'invalid') {
+        this.submitted = null
+        this.setData({
+          messages: this.data.messages.filter(message => message.id !== submitted.messageId),
+          draft: question,
+          canSend: true,
+        })
+      }
+      if (failure.kind === 'rateLimited' && failure.retryAfterSeconds > 0) {
+        this.retryUntil = Date.now() + failure.retryAfterSeconds * 1000
+        this.updateCooldown()
+      }
     }
   },
 
+  async loadReplyBikes(messageId: string, ids: string[], userId: number) {
+    const results = await Promise.allSettled([...new Set(ids)].map(id => getBike(id)))
+    if (!this.alive || userId !== this.historyUserId || this.resetForAccount(getSession()?.user.id)) return
+    const index = this.data.messages.findIndex(message => message.id === messageId)
+    if (index < 0) return
+    const cards = results.flatMap(result => result.status === 'fulfilled' && result.value ? [toBikeCard(result.value)] : [])
+    if (cards.length) this.setData({ [`messages[${index}].bikes`]: cards })
+  },
+
   useBikeFallback(event: WechatMiniprogram.BaseEvent) {
-    const messageIndex = Number(event.currentTarget.dataset.messageIndex)
+    const messageIndex = this.data.messages.findIndex(message => message.id === event.currentTarget.dataset.messageId)
     const bikeIndex = Number(event.currentTarget.dataset.bikeIndex)
     const card = this.data.messages[messageIndex]?.bikes[bikeIndex]
     const fallback = '/assets/fallback.jpg'
@@ -241,7 +270,7 @@ Page({
 
   openBike(event: WechatMiniprogram.BaseEvent<{}, { id: string }>) {
     const id = event.currentTarget.dataset.id
-    this.setData({ activeBikeId: id, suggestions: bikeSuggestions })
+    if (!this.submitted) this.setData({ activeBikeId: id, suggestions: bikeSuggestions })
     wx.navigateTo({ url: `/pages/bike-detail/index?id=${encodeURIComponent(id)}` })
   },
 })

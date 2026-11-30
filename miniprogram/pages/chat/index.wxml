@@ -10,13 +10,13 @@
         </view>
       </view>
 
-      <view wx:for="{{messages}}" wx:for-index="messageIndex" wx:key="id" id="{{item.id}}" class="message message-{{item.role}}">
+      <view wx:for="{{messages}}" wx:key="id" class="message message-{{item.role}}">
         <view wx:if="{{item.role === 'advisor'}}" class="message-name">车型顾问</view>
         <view class="message-bubble">
           <text class="message-copy" user-select>{{item.text}}</text>
           <view wx:if="{{item.bikes.length}}" class="recommendations">
             <view aria-role="button" wx:for="{{item.bikes}}" wx:for-item="bike" wx:for-index="bikeIndex" wx:key="id" class="recommendation" bindtap="openBike" data-id="{{bike.id}}" aria-label="查看{{bike.name}}详情">
-              <image class="recommendation-photo" src="{{bike.image}}" mode="aspectFill" lazy-load binderror="useBikeFallback" data-message-index="{{messageIndex}}" data-bike-index="{{bikeIndex}}" aria-hidden="true" />
+              <image class="recommendation-photo" src="{{bike.image}}" mode="aspectFill" lazy-load binderror="useBikeFallback" data-message-id="{{item.id}}" data-bike-index="{{bikeIndex}}" aria-hidden="true" />
               <view class="recommendation-info">
                 <view class="recommendation-name">{{bike.name}}</view>
                 <view class="recommendation-details">{{bike.details}}</view>
@@ -26,16 +26,24 @@
           </view>
         </view>
       </view>
+      <view wx:if="{{pending || feedback}}" class="conversation-feedback">
+        <view aria-live="polite">{{pending ? '正在查询车型资料…' : feedback}}</view>
+        <button wx:if="{{!pending && retryLabel}}" class="feedback-action" disabled="{{cooldown > 0}}" bindtap="retryQuestion">
+          {{cooldown > 0 ? cooldown + ' 秒后重试' : retryLabel}}
+        </button>
+      </view>
+      <view id="conversation-end" class="conversation-end"></view>
     </view>
   </scroll-view>
 
   <view class="composer">
     <view class="suggestions">
-      <view aria-role="button" wx:for="{{suggestions}}" wx:key="*this" class="suggestion" bindtap="onSuggestion" data-question="{{item}}">{{item}}</view>
+      <view aria-role="button" aria-disabled="{{pending || cooldown > 0}}" wx:for="{{suggestions}}" wx:key="*this" class="suggestion {{pending || cooldown > 0 ? 'suggestion-disabled' : ''}}" bindtap="onSuggestion" data-question="{{item}}">{{item}}</view>
     </view>
+    <view wx:if="{{inputError}}" class="composer-error" aria-live="polite">{{inputError}}</view>
     <view class="composer-row">
-      <input class="composer-input" disabled="{{pending}}" placeholder="输入车型或想了解的问题" placeholder-class="input-placeholder" value="{{draft}}" maxlength="120" confirm-type="send" bindinput="onInput" bindconfirm="onConfirm" aria-label="咨询内容" />
-      <view aria-role="button" aria-disabled="{{!canSend || pending}}" class="send-button {{canSend && !pending ? '' : 'send-button-disabled'}}" bindtap="onSend">{{pending ? '查询中' : '发送'}}</view>
+      <input class="composer-input" disabled="{{pending}}" placeholder="输入车型或想了解的问题" placeholder-class="input-placeholder" value="{{draft}}" maxlength="-1" confirm-type="send" bindinput="onInput" bindconfirm="onConfirm" aria-label="咨询内容" />
+      <view aria-role="button" aria-disabled="{{!canSend || pending || cooldown > 0}}" class="send-button {{canSend && !pending && cooldown === 0 ? '' : 'send-button-disabled'}}" bindtap="onSend">{{pending ? '查询中' : '发送'}}</view>
     </view>
   </view>
 </view>

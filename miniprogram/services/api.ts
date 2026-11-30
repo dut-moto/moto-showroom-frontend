@@ -23,14 +23,16 @@ interface ApiEnvelope<T> {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'DELETE'
   auth?: 'required' | 'optional'
-  data?: Record<string, string | number>
+  data?: Record<string, unknown>
+  timeout?: number
 }
 
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: number,
-    message: string
+    message: string,
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message)
   }
@@ -70,6 +72,13 @@ export function assetUrl(path: string | null | undefined, fallback = fallbackIma
   return /^https:\/\/[^/]+/i.test(path) ? path : fallback
 }
 
+function retryAfterSeconds(headers: Record<string, unknown> = {}): number | undefined {
+  const value = Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')?.[1]
+  const seconds = String(value).trim()
+  if (/^\d+$/.test(seconds) && Number.isSafeInteger(Number(seconds))) return Number(seconds)
+  return undefined
+}
+
 export function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const token = options.auth ? getSession()?.token : undefined
   if (options.auth === 'required' && !token) {
@@ -82,15 +91,20 @@ export function request<T>(path: string, options: RequestOptions = {}): Promise<
       method: options.method || 'GET',
       data: options.data,
       header: token ? { Authorization: 'Bearer ' + token } : {},
-      timeout: 10000,
-      success({ data, statusCode }) {
+      timeout: options.timeout ?? 10000,
+      success({ data, header, statusCode }) {
         if (statusCode >= 200 && statusCode < 300 && data?.code === 0) {
           resolve(data.data)
           return
         }
         if (statusCode === 401 && token) clearSession(token)
         const detail = statusCode < 500 && typeof data?.message === 'string' ? data.message : ''
-        reject(new ApiError(statusCode, data?.code || statusCode, detail || '服务暂不可用，请重试'))
+        reject(new ApiError(
+          statusCode,
+          data?.code || statusCode,
+          detail || '服务暂不可用，请重试',
+          statusCode === 429 ? retryAfterSeconds(header) : undefined,
+        ))
       },
       fail() {
         reject(new ApiError(0, 0, '连接失败，请稍后重试'))
