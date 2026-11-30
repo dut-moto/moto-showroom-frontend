@@ -4,19 +4,25 @@
     <button class="empty-action" bindtap="openLogin">去登录</button>
   </view>
   <block wx:elif="{{bikes.length}}">
-    <text class="record-count">{{bikes.length}} 辆已收藏</text>
-    <navigator wx:for="{{bikes}}" wx:key="id" class="record-card" url="/pages/bike-detail/index?id={{item.id}}" hover-class="record-hover">
-      <image class="record-image" src="{{item.image}}" lazy-load="{{true}}" mode="aspectFill" data-index="{{index}}" binderror="onImageError" />
+    <text class="record-count">{{total}} 辆已收藏</text>
+    <view wx:for="{{bikes}}" wx:key="id" class="record-card" data-id="{{item.id}}" data-available="{{item.available}}" bindtap="openBike" hover-class="{{item.available ? 'record-hover' : 'none'}}" aria-role="{{item.available ? 'link' : 'none'}}">
+      <image class="record-image" src="{{item.image}}" lazy-load="{{true}}" mode="aspectFill" data-id="{{item.id}}" binderror="onImageError" />
       <view class="record-content">
         <text class="record-title">{{item.name}}</text>
-        <text class="record-meta">{{item.type}} · {{item.displacement}}</text>
-        <text class="record-price">¥{{item.price}}</text>
+        <text wx:if="{{item.summary}}" class="record-meta">{{item.summary}}</text>
+        <text wx:if="{{item.available}}" class="record-price">¥{{item.priceText}}</text>
+        <text wx:else class="record-meta">已下架</text>
       </view>
-      <text class="record-arrow" aria-hidden="true">›</text>
-    </navigator>
+      <text wx:if="{{item.available}}" class="record-arrow" aria-hidden="true">›</text>
+    </view>
   </block>
-  <view wx:else class="records-empty">
+  <view wx:elif="{{!loading && !failed}}" class="records-empty">
     <text class="empty-title">还没有收藏的车型</text>
     <navigator class="empty-action" url="/pages/bikes/index" open-type="switchTab" hover-class="record-hover">浏览车型</navigator>
+  </view>
+  <view wx:if="{{signedIn && loading}}" class="records-status" aria-live="polite">正在加载收藏…</view>
+  <view wx:if="{{signedIn && failed}}" class="records-empty records-error">
+    <text class="empty-title">收藏加载失败</text>
+    <button class="empty-action" bindtap="loadMore">重新加载</button>
   </view>
 </view>

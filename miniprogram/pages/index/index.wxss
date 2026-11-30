@@ -195,11 +195,6 @@
   padding: 18rpx 21rpx;
 }
 
-.featured-meta {
-  color: #62665c;
-  font-size: 21rpx;
-}
-
 .featured-name {
   margin-top: 5rpx;
   font-size: 32rpx;
@@ -218,9 +213,9 @@
   -webkit-line-clamp: 2;
 }
 
-.featured-price {
+.featured-call {
   margin-top: 7rpx;
   color: #a94226;
-  font-size: 29rpx;
-  font-weight: 750;
+  font-size: 23rpx;
+  font-weight: 650;
 }

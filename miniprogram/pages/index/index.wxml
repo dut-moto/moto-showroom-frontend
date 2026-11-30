@@ -1,9 +1,9 @@
 <view class="home page-pad with-tab">
   <view class="hero">
-    <swiper class="hero-swiper" autoplay circular interval="5200" duration="400" bindchange="onBannerChange">
+    <swiper class="hero-swiper" autoplay="{{banners.length > 1}}" circular="{{banners.length > 1}}" interval="5200" duration="400" bindchange="onBannerChange">
       <swiper-item wx:for="{{banners}}" wx:key="id">
         <view class="hero-slide">
-          <image class="hero-image" mode="aspectFill" src="{{item.image}}" binderror="useBannerFallback" data-index="{{index}}" aria-hidden="true" />
+          <image class="hero-image" mode="aspectFill" src="{{item.image}}" binderror="useBannerFallback" data-index="{{index}}" data-id="{{item.id}}" aria-hidden="true" />
           <view class="hero-shade"></view>
           <view class="hero-content">
             <text class="hero-label">{{item.label}}</text>
@@ -13,7 +13,7 @@
         </view>
       </swiper-item>
     </swiper>
-    <view class="hero-pagination" aria-hidden="true">
+    <view wx:if="{{banners.length > 1}}" class="hero-pagination" aria-hidden="true">
       <view wx:for="{{banners}}" wx:key="id" class="hero-dot {{index === bannerIndex ? 'hero-dot-current' : ''}}"></view>
     </view>
   </view>
@@ -31,14 +31,19 @@
     <view aria-role="button" class="heading-link" data-path="/pages/bikes/index" data-tab="{{true}}" bindtap="goTo">全部车型 <text class="heading-arrow" aria-hidden="true">›</text></view>
   </view>
 
-  <view class="featured-list">
-    <view wx:for="{{featured}}" wx:key="id" class="featured" data-id="{{item.id}}" bindtap="showBike" aria-role="link" aria-label="{{item.name}}，查看详情">
-      <image class="featured-image" src="{{item.image}}" mode="aspectFill" lazy-load binderror="useBikeFallback" data-index="{{index}}" aria-hidden="true" />
+  <view wx:if="{{failed}}" class="empty-state">
+    <view class="empty-title">首页内容加载失败</view>
+    <button class="action action-quiet" bindtap="retry">重新加载</button>
+  </view>
+  <view wx:elif="{{loading}}" class="empty-state">正在加载新车资讯…</view>
+  <view wx:elif="{{!featured.length}}" class="empty-state">暂无新车资讯</view>
+  <view wx:else class="featured-list">
+    <view wx:for="{{featured}}" wx:key="id" class="featured" data-id="{{item.bikeId}}" bindtap="showBike" aria-role="{{item.bikeId ? 'link' : 'article'}}">
+      <image class="featured-image" src="{{item.image}}" mode="aspectFill" lazy-load binderror="useBikeFallback" data-index="{{index}}" data-id="{{item.id}}" aria-hidden="true" />
       <view class="featured-body">
-        <view class="featured-meta">{{item.type}} · {{item.displacement}}</view>
-        <view class="featured-name">{{item.name}}</view>
-        <view class="featured-description">{{item.description}}</view>
-        <view class="featured-price">¥{{item.priceText}}</view>
+        <view class="featured-name">{{item.title}}</view>
+        <view wx:if="{{item.summary}}" class="featured-description">{{item.summary}}</view>
+        <view wx:if="{{item.bikeId}}" class="featured-call">查看车型 ›</view>
       </view>
     </view>
   </view>

@@ -1,30 +1,30 @@
 <view wx:if="{{bike}}" class="detail">
   <view class="gallery">
-    <swiper class="gallery-swiper" bindchange="onPhotoChange">
+    <swiper class="gallery-swiper" current="{{photoIndex}}" bindchange="onPhotoChange">
       <swiper-item wx:for="{{photos}}" wx:key="index">
-        <image class="gallery-image" mode="aspectFill" src="{{item}}" data-index="{{index}}" binderror="useFallback" bindtap="previewPhoto" lazy-load aria-role="button" aria-label="{{bike.name}}，查看图集第 {{index + 1}} 张" />
+        <image class="gallery-image" mode="aspectFill" src="{{item}}" data-index="{{index}}" data-source="{{item}}" binderror="useFallback" bindtap="previewPhoto" lazy-load aria-role="button" aria-label="{{bike.name}}，查看图集第 {{index + 1}} 张" />
       </swiper-item>
     </swiper>
     <view class="gallery-counter">{{photoIndex + 1}} / {{photos.length}}</view>
   </view>
 
   <view class="detail-content">
-    <view class="detail-meta">{{bike.type}} · {{bike.displacement}}</view>
+    <view class="detail-meta">{{bike.type}}{{bike.displacement ? ' · ' + bike.displacement : ''}}</view>
     <view class="page-title">{{bike.name}}</view>
     <view class="detail-price">¥{{priceText}} <text>参考价</text></view>
 
-    <view class="spec-summary">
+    <view wx:if="{{bike.displacement && bike.power && bike.seatHeight}}" class="spec-summary">
       <view class="summary-item"><text class="summary-data">{{bike.displacement}}</text><text class="summary-label">排量</text></view>
       <view class="summary-item"><text class="summary-data">{{bike.power}}</text><text class="summary-label">最大功率</text></view>
       <view class="summary-item"><text class="summary-data">{{bike.seatHeight}}</text><text class="summary-label">座高</text></view>
     </view>
 
-    <view class="detail-section">
+    <view wx:if="{{bike.description}}" class="detail-section">
       <view class="section-title">车型简介</view>
       <view class="detail-copy">{{bike.description}}</view>
     </view>
 
-    <view class="detail-section">
+    <view wx:if="{{specs.length}}" class="detail-section">
       <view class="section-title">车辆参数</view>
       <view class="spec-table">
         <view wx:for="{{specs}}" wx:key="label" class="spec-row">
@@ -33,21 +33,27 @@
         </view>
       </view>
     </view>
+    <view wx:if="{{bike.contactPhone}}" class="detail-section">
+      <view class="contact-link" bindtap="callShowroom" aria-role="button">拨打客服电话</view>
+    </view>
+    <view wx:if="{{error}}" class="detail-section">
+      <button class="action action-quiet" bindtap="loadBike">重新加载</button>
+    </view>
   </view>
 
   <view class="detail-actions">
-    <button class="action action-quiet detail-save {{saved ? 'detail-saved' : ''}}" bindtap="changeFavorite">
+    <button class="action action-quiet detail-save {{saved ? 'detail-saved' : ''}}" bindtap="changeFavorite" disabled="{{saving}}">
       <text class="save-symbol" aria-hidden="true">{{saved ? '♥' : '♡'}}</text>
       <text>{{saved ? '已收藏' : '收藏'}}</text>
     </button>
-    <button wx:if="{{contactPhone}}" class="action detail-contact" bindtap="callShowroom">拨打客服</button>
-    <button wx:else class="action detail-contact" bindtap="openChat">咨询车型</button>
+    <button class="action detail-contact" bindtap="openChat">咨询车型</button>
   </view>
 </view>
 
 <view wx:else class="page-pad">
   <view class="empty-state">
-    <view class="empty-title">找不到该车型</view>
-    <button class="action action-quiet" bindtap="backToCatalog">返回车型展厅</button>
+    <view class="empty-title">{{loading ? '正在加载车型…' : error || '找不到该车型'}}</view>
+    <button wx:if="{{error}}" class="action action-quiet" bindtap="loadBike">重新加载</button>
+    <button wx:elif="{{!loading}}" class="action action-quiet" bindtap="backToCatalog">返回车型展厅</button>
   </view>
 </view>

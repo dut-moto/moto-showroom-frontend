@@ -1,1 +1,1 @@
-{ "navigationBarTitleText": "Moto Showroom" }
+{ "navigationBarTitleText": "Moto Showroom", "enablePullDownRefresh": true }

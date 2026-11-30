@@ -10,7 +10,6 @@
   padding: 12rpx 0 32rpx;
 }
 
-.event-heading-main,
 .event-card-line,
 .event-card-meta {
   display: flex;
@@ -23,21 +22,6 @@
   font-weight: 800;
   line-height: 1.16;
   letter-spacing: -2rpx;
-}
-
-.event-city {
-  padding: 8rpx 18rpx;
-  border: 1px solid #dfd6c8;
-  border-radius: 40rpx;
-  color: #62665c;
-  font-size: 24rpx;
-}
-
-.event-subtitle {
-  display: block;
-  margin-top: 14rpx;
-  color: #62665c;
-  font-size: 28rpx;
 }
 
 .event-card {
@@ -90,7 +74,8 @@
   padding: 26rpx 28rpx 28rpx;
 }
 
-.event-category {
+.event-date {
+  padding-right: 8rpx;
   color: #9b3924;
   font-size: 23rpx;
   font-weight: 700;
@@ -130,6 +115,7 @@
   font-size: 31rpx;
   font-weight: 750;
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .event-card-featured .event-card-title {
@@ -140,6 +126,7 @@
 .event-card-meta {
   color: #62665c;
   font-size: 23rpx;
+  overflow-wrap: anywhere;
 }
 
 .event-card-featured .event-card-meta {
@@ -147,6 +134,7 @@
 }
 
 .event-arrow {
+  flex-shrink: 0;
   width: 12rpx;
   height: 12rpx;
   margin: 0 5rpx 0 16rpx;
@@ -156,10 +144,24 @@
 }
 
 .event-list-empty {
+  margin-bottom: 20rpx;
   padding: 74rpx 24rpx;
   border: 1px dashed #dfd6c8;
   border-radius: 20rpx;
   color: #62665c;
   font-size: 28rpx;
   text-align: center;
+}
+
+.event-list-footer {
+  padding: 14rpx 0;
+  color: #62665c;
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.event-retry {
+  display: flex;
+  width: 216rpx;
+  margin: 14rpx auto 0;
 }

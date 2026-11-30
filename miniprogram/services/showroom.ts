@@ -1,54 +1,105 @@
-import { bikes } from '../data/bikes'
+import { assetUrl, clearSession, getSession, isApiError, isUnauthorized, request, saveSession } from './api'
+import type { Session, SessionUser } from './api'
 import type { Bike } from '../data/bikes'
-import { events } from '../data/events'
 import type { RideEvent } from '../data/events'
 
-export type { Bike, RideEvent }
+export type { Bike, RideEvent, Session, SessionUser }
+export { getSession, isApiError, isUnauthorized }
 
-interface Session {
-  token: string
-  phone: string
+interface ApiPage<T> {
+  list: T[]
+  total: number
+  page: number
+  pageSize: number
 }
 
-interface Registration {
-  eventId: string
+interface BikeSummary {
+  id: number
   name: string
-  phone: string
+  series: string
+  price: number
+  cover: string
+}
+
+interface BikeDetail extends BikeSummary {
+  params: Record<string, string>
+  images: { id: number; url: string; type: 'cover' | 'detail'; sort: number }[]
+  contactPhone: string
+  isFavorited: boolean
+}
+
+interface HomeBanner {
+  id: number
+  title: string
+  image: string
+  bikeId?: number
+}
+
+interface HomeNews extends HomeBanner {
+  summary?: string
+}
+
+interface ApiActivity {
+  id: number
+  title: string
+  cover: string
+  description: string
+  location: string
+  startAt: string
+  endAt: string
+  quota: number
+  status: string
+  signupCount: number
+  signupStatus: RideEvent['signupStatus']
+  isSignedUp: boolean
+}
+
+interface ApiRegistration {
+  signupId: number
+  activityId: number
+  title: string
+  activityStatus: string
+  status: string
+  createdAt: string
+}
+
+export interface Registration {
+  id: string
+  eventId: string
+  title: string
+  activityStatus: string
+  status: string
   createdAt: number
 }
 
-interface MemberData {
-  favorites: string[]
-  registrations: Registration[]
+export interface FavoriteBike extends Bike {
+  available: boolean
 }
 
-type MemberRecords = Record<string, MemberData>
-export type RegistrationStatus = 'open' | 'upcoming' | 'full' | 'ended' | 'registered'
+export type RegistrationStatus = 'open' | 'upcoming' | 'full' | 'ended' | 'registered' | 'unavailable'
 
-const sessionKey = 'showroom.session'
-const membersKey = 'showroom.members'
-
-function getMembers(): MemberRecords {
-  const stored = wx.getStorageSync<MemberRecords | ''>(membersKey)
-  return stored || {}
+export async function signIn(username: string, password: string): Promise<Session> {
+  const session = await request<Session>('/auth/login', { method: 'POST', data: { username, password } })
+  saveSession(session)
+  return session
 }
 
-function getMember(records: MemberRecords, phone: string): MemberData {
-  return records[phone] || { favorites: [], registrations: [] }
+export async function getProfile(): Promise<SessionUser> {
+  const session = getSession()
+  const user = await request<SessionUser>('/me', { auth: 'required' })
+  if (session && getSession()?.token === session.token) saveSession({ ...session, user })
+  return user
 }
 
-export function getSession(): Session | undefined {
-  const session = wx.getStorageSync<Session | ''>(sessionKey)
-  return session && session.token && session.phone ? session : undefined
-}
-
-export function signIn(phone: string): void {
-  const token = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
-  wx.setStorageSync(sessionKey, { token, phone })
-}
-
-export function signOut(): void {
-  wx.removeStorageSync(sessionKey)
+export async function signOut(): Promise<void> {
+  const token = getSession()?.token
+  if (!token) return
+  try {
+    await request<null>('/auth/logout', { method: 'POST', auth: 'required' })
+  } catch (error) {
+    if (!isUnauthorized(error)) throw error
+  }
+  clearSession(token)
 }
 
 let openingLogin = false
@@ -66,12 +117,61 @@ export function requireSession(): boolean {
   return false
 }
 
-export function getBikes(): Bike[] {
-  return bikes
+export async function getHome() {
+  const { banners, news } = await request<{ banners: HomeBanner[]; news: HomeNews[] }>('/home')
+  const normalize = <T extends HomeBanner>(item: T, fallback?: string) => ({
+    ...item, id: String(item.id), image: assetUrl(item.image, fallback), bikeId: item.bikeId ? String(item.bikeId) : '',
+  })
+  return {
+    banners: banners.map(item => normalize(item, '/assets/hero.jpg')),
+    news: news.map(item => normalize(item)),
+  }
 }
 
-export function getBike(id: string): Bike | undefined {
-  return bikes.find(bike => bike.id === id)
+const seriesNames: Record<string, string> = {
+  adventure: '探险',
+  street: '街车',
+  sport: '跑车',
+  touring: '旅行',
+  cruiser: '巡航',
+  classic: '复古',
+  scooter: '踏板',
+}
+
+function seriesLabel(series: string): string {
+  return Object.prototype.hasOwnProperty.call(seriesNames, series.toLowerCase())
+    ? seriesNames[series.toLowerCase()]
+    : series
+}
+
+function toBike(item: BikeSummary, detail?: BikeDetail): Bike {
+  const params = detail?.params || {}
+  const gallery = [item.cover, ...(detail?.images.map(image => image.url) || [])].map(path => assetUrl(path))
+  return {
+    id: String(item.id),
+    name: item.name,
+    series: item.series,
+    type: seriesLabel(item.series),
+    price: item.price / 100,
+    image: gallery[0],
+    gallery: [...new Set(gallery)],
+    specs: Object.keys(params).map(label => ({ label, value: params[label] })),
+    brand: params['品牌'] || '',
+    description: params['简介'] || params['车型简介'] || '',
+    displacement: params['排量'] || '',
+    power: params['最大功率'] || params['功率'] || '',
+    seatHeight: params['座高'] || '',
+    weight: params['整备质量'] || params['车重'] || '',
+    transmission: params['变速系统'] || params['变速箱'] || '',
+    engine: params['发动机'] || '',
+    fuelCapacity: params['油箱容量'] || '',
+    contactPhone: detail?.contactPhone || '',
+    isFavorited: detail?.isFavorited || false,
+  }
+}
+
+export function formatPrice(price: number): string {
+  return price.toLocaleString('en-US', { maximumFractionDigits: 2 })
 }
 
 interface BikeFilters {
@@ -82,108 +182,124 @@ interface BikeFilters {
 
 export const budgets = [
   { label: '全部价位' },
-  { label: '2 万元以下', max: 19999 },
-  { label: '2–4 万元', min: 20000, max: 40000 },
-  { label: '4 万元以上', min: 40001 },
+  { label: '2 万元以下', max: 1999999 },
+  { label: '2–4 万元', min: 2000000, max: 4000000 },
+  { label: '4 万元以上', min: 4000001 },
 ]
 
-function normalizeQuery(value: string): string {
-  return value.toLowerCase().replace(/\s+/g, '')
+export async function listBikes(filters: BikeFilters, page: number, pageSize: number) {
+  const data: Record<string, string | number> = { page, pageSize }
+  const { min, max } = budgets[filters.budget] || budgets[0]
+  if (filters.keyword.trim()) data.keyword = filters.keyword.trim()
+  if (filters.type) data.series = filters.type
+  if (min !== undefined) data.minPrice = min
+  if (max !== undefined) data.maxPrice = max
+  const result = await request<ApiPage<BikeSummary>>('/bikes', { data })
+  return { items: result.list.map(item => toBike(item)), total: result.total }
 }
 
-export function listBikes(filters: BikeFilters, page: number, pageSize: number) {
-  const keyword = normalizeQuery(filters.keyword)
-  const { min = 0, max = Infinity } = budgets[filters.budget] || budgets[0]
-  const matches = bikes.filter(bike =>
-    (!filters.type || bike.type === filters.type) &&
-    bike.price >= min && bike.price <= max &&
-    normalizeQuery(bike.name + bike.type + bike.displacement).includes(keyword)
-  )
-  const offset = (page - 1) * pageSize
-  return { items: matches.slice(offset, offset + pageSize), total: matches.length }
+let catalogRequest: Promise<Bike[]> | undefined
+
+export function getBikes(): Promise<Bike[]> {
+  if (!catalogRequest) {
+    catalogRequest = loadCatalog().finally(() => { catalogRequest = undefined })
+  }
+  return catalogRequest
 }
 
-export function isFavorite(id: string): boolean {
-  const session = getSession()
-  return !!session && getMember(getMembers(), session.phone).favorites.includes(id)
+async function loadCatalog(): Promise<Bike[]> {
+  const filters = { keyword: '', type: '', budget: 0 }
+  const pageSize = 100
+  const result: Bike[] = []
+  for (let page = 1; ; page += 1) {
+    const { items, total } = await listBikes(filters, page, pageSize)
+    result.push(...items)
+    if (result.length >= total || items.length < pageSize) return result
+  }
 }
 
-export function toggleFavorite(id: string): boolean {
-  const session = getSession()
-  if (!session || !getBike(id)) throw new Error('收藏暂时不可用')
-  const records = getMembers()
-  const member = getMember(records, session.phone)
-  const alreadySaved = member.favorites.includes(id)
-  member.favorites = alreadySaved
-    ? member.favorites.filter(favorite => favorite !== id)
-    : [id, ...member.favorites]
-  records[session.phone] = member
-  wx.setStorageSync(membersKey, records)
-  return !alreadySaved
+function validId(id: string): boolean {
+  return /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id))
 }
 
-export function getFavoriteBikes(): Bike[] {
-  const session = getSession()
-  if (!session) return []
-  return getMember(getMembers(), session.phone).favorites
-    .map(getBike)
-    .filter((bike): bike is Bike => !!bike)
+export async function getBike(id: string): Promise<Bike | undefined> {
+  if (!validId(id)) return undefined
+  try {
+    const item = await request<BikeDetail>('/bikes/' + id, { auth: 'optional' })
+    return toBike(item, item)
+  } catch (error) {
+    if (isApiError(error, 404)) return undefined
+    throw error
+  }
 }
 
-export function getEvents(): RideEvent[] {
-  return events
+export async function setFavorite(id: string, saved: boolean): Promise<boolean> {
+  const item = saved
+    ? await request<{ isFavorited: boolean }>('/favorites', { method: 'POST', auth: 'required', data: { bikeId: Number(id) } })
+    : await request<{ isFavorited: boolean }>('/favorites/' + id, { method: 'DELETE', auth: 'required' })
+  return item.isFavorited
 }
 
-export function getEvent(id: string): RideEvent | undefined {
-  return events.find(event => event.id === id)
+export async function getFavoriteBikes(page = 1, pageSize = 10): Promise<{ items: FavoriteBike[]; total: number }> {
+  const result = await request<ApiPage<BikeSummary & { available: boolean }>>('/me/favorites', {
+    auth: 'required', data: { page, pageSize },
+  })
+  return { items: result.list.map(item => ({ ...toBike(item), available: item.available })), total: result.total }
 }
 
-function eventRegistrations(eventId: string, member: MemberData): Registration[] {
-  return member.registrations.filter(registration => registration.eventId === eventId)
+function toEvent(item: ApiActivity): RideEvent {
+  return {
+    id: String(item.id),
+    title: item.title,
+    image: assetUrl(item.cover, '/assets/event-meet.jpg'),
+    description: item.description.trim() === '实训演示活动。' ? '' : item.description,
+    location: item.location,
+    startsAt: Date.parse(item.startAt),
+    endsAt: Date.parse(item.endAt),
+    capacity: item.quota,
+    registered: item.signupCount,
+    signupStatus: item.signupStatus,
+    isSignedUp: item.isSignedUp,
+  }
+}
+
+export async function getEvents(page = 1, pageSize = 10) {
+  const result = await request<ApiPage<ApiActivity>>('/activities', { auth: 'optional', data: { page, pageSize } })
+  return { items: result.list.map(toEvent), total: result.total }
+}
+
+export async function getEvent(id: string): Promise<RideEvent | undefined> {
+  if (!validId(id)) return undefined
+  try {
+    return toEvent(await request<ApiActivity>('/activities/' + id, { auth: 'optional' }))
+  } catch (error) {
+    if (isApiError(error, 404)) return undefined
+    throw error
+  }
 }
 
 export function getRegisteredCount(event: RideEvent): number {
-  const records = getMembers()
-  return event.registered + Object.values(records).reduce((count, member) => {
-    return count + eventRegistrations(event.id, member).length
-  }, 0)
+  return event.registered
 }
 
 export function getRegistrationStatus(event: RideEvent): RegistrationStatus {
-  const session = getSession()
-  const records = getMembers()
-  if (session && eventRegistrations(event.id, getMember(records, session.phone)).length) return 'registered'
-
-  const now = Date.now()
-  if (now >= event.endsAt || (event.signupClosesAt && now >= event.signupClosesAt)) return 'ended'
-  if (event.signupOpensAt && now < event.signupOpensAt) return 'upcoming'
-  return getRegisteredCount(event) >= event.capacity ? 'full' : 'open'
+  if (event.isSignedUp) return 'registered'
+  return event.signupStatus === 'not_started' ? 'upcoming' : event.signupStatus
 }
 
-export function registerForEvent(id: string, name: string, phone: string): RegistrationStatus {
-  const session = getSession()
-  const event = getEvent(id)
-  if (!session || !event) throw new Error('报名暂时不可用')
-  const status = getRegistrationStatus(event)
-  if (status !== 'open') return status
-  const contact = name.trim()
-  if (!contact || !/^1[3-9]\d{9}$/.test(phone)) throw new Error('请检查报名信息')
-
-  const records = getMembers()
-  const member = getMember(records, session.phone)
-  member.registrations = [{ eventId: id, name: contact, phone, createdAt: Date.now() }, ...member.registrations]
-  records[session.phone] = member
-  wx.setStorageSync(membersKey, records)
-  return 'registered'
+export async function registerForEvent(id: string): Promise<void> {
+  await request('/activities/' + id + '/signups', { method: 'POST', auth: 'required' })
 }
 
-export function getMyRegistrations() {
-  const session = getSession()
-  if (!session) return []
-  return getMember(getMembers(), session.phone).registrations.flatMap(registration => {
-    const event = getEvent(registration.eventId)
-    return event ? [{ ...registration, event }] : []
-  })
+export async function getMyRegistrations(page = 1, pageSize = 10): Promise<{ items: Registration[]; total: number }> {
+  const result = await request<ApiPage<ApiRegistration>>('/me/signups', { auth: 'required', data: { page, pageSize } })
+  return {
+    total: result.total,
+    items: result.list.map(item => ({
+      id: String(item.signupId), eventId: String(item.activityId), title: item.title,
+      activityStatus: item.activityStatus, status: item.status, createdAt: Date.parse(item.createdAt),
+    })),
+  }
 }
 
 interface TabPage {

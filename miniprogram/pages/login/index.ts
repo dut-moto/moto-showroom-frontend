@@ -1,55 +1,41 @@
 import { signIn } from '../../services/showroom'
 
-const mobileNumber = /^1[3-9]\d{9}$/
-
 Page({
+  active: true,
+
   data: {
-    manual: false,
-    phone: '',
     error: '',
     submitting: false,
   },
 
-  onLoad() {
-    if (!wx.canIUse('button.open-type.getPhoneNumber')) this.showManualEntry()
+  onUnload() {
+    this.active = false
   },
 
-  showManualEntry() {
-    this.setData({ manual: true, error: '' })
+  clearError() {
+    if (this.data.error) this.setData({ error: '' })
   },
 
-  onPhoneInput(event: WechatMiniprogram.Input) {
-    this.setData({ phone: event.detail.value, error: '' })
-  },
-
-  onWechatPhone(event: WechatMiniprogram.CustomEvent<{ phoneNumber?: string }>) {
-    const phone = event.detail.phoneNumber
-    if (phone && mobileNumber.test(phone)) {
-      this.completeSignIn(phone)
-      return
-    }
-    this.showManualEntry()
-  },
-
-  submitPhone() {
-    const phone = this.data.phone.trim()
-    if (!mobileNumber.test(phone)) {
-      this.setData({ error: '请输入有效的 11 位手机号' })
-      return
-    }
-    this.completeSignIn(phone)
-  },
-
-  completeSignIn(phone: string) {
+  async submitCredentials(event: WechatMiniprogram.CustomEvent<{ value: { username: string; password: string } }>) {
     if (this.data.submitting) return
-    this.setData({ submitting: true })
-    try {
-      signIn(phone)
-    } catch {
-      this.setData({ submitting: false, error: '登录未完成，请重试' })
+    const username = (event.detail.value.username || '').trim()
+    const password = event.detail.value.password || ''
+    if (!username || !password) {
+      this.setData({ error: '请输入账号和密码' })
       return
     }
 
+    this.setData({ submitting: true, error: '' })
+    try {
+      await signIn(username, password)
+    } catch (error) {
+      if (this.active) {
+        this.setData({ submitting: false, error: error instanceof Error ? error.message : '登录未完成，请重试' })
+      }
+      return
+    }
+
+    if (!this.active) return
     if (getCurrentPages().length > 1) {
       wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/profile/index' }) })
     } else {

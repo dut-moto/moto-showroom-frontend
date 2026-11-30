@@ -1,4 +1,4 @@
-import { getBike, getBikes } from '../../services/showroom'
+import { formatPrice, getBike, getBikes } from '../../services/showroom'
 import type { Bike } from '../../services/showroom'
 
 interface BikeCard {
@@ -25,7 +25,7 @@ const initialSuggestions = ['有哪些车型？', '3 万元以内有哪些？', 
 const bikeSuggestions = ['这款车多少钱？', '排量和动力怎么样？', '座高和车重是多少？']
 
 const facts = [
-  { match: /多少[钱元]|价格|报价|价位|指导价|售价|费用/, label: '参考价', value: (bike: Bike) => formatPrice(bike.price) },
+  { match: /多少[钱元]|价格|报价|价位|指导价|售价|费用/, label: '参考价', value: (bike: Bike) => yuan(bike.price) },
   { match: /排量|\bcc\b/i, label: '排量', value: (bike: Bike) => bike.displacement },
   { match: /动力|马力|功率/, label: '最大功率', value: (bike: Bike) => bike.power },
   { match: /座高|脚着地|坐高|坐垫|身高|座椅/, label: '座高', value: (bike: Bike) => bike.seatHeight },
@@ -37,8 +37,8 @@ const facts = [
   { match: /油箱|油量/, label: '油箱容量', value: (bike: Bike) => bike.fuelCapacity },
 ]
 
-function formatPrice(price: number): string {
-  return `¥${price.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
+function yuan(price: number): string {
+  return '¥' + formatPrice(price)
 }
 
 function normalizeName(name: string): string {
@@ -55,42 +55,59 @@ function mentionedBikes(text: string, bikes: Bike[]): Bike[] {
 }
 
 function toBikeCard(bike: Bike): BikeCard {
-  return { id: bike.id, name: bike.name, image: bike.image, details: `${bike.type} · ${bike.displacement}` }
+  return { id: bike.id, name: bike.name, image: bike.image, details: [bike.type, bike.displacement].filter(Boolean).join(' · ') }
 }
 
-function answerQuestion(text: string, activeBikeId: string): Answer {
-  const catalog = getBikes()
+function namedFacts(bike: Bike, requested: typeof facts): string {
+  const values = requested.map(field => [field.label, field.value(bike)])
+  const shown = values.filter(([, value]) => value).map(([label, value]) => label + ' ' + value)
+  const missing = values.filter(([, value]) => !value).map(([label]) => label)
+  return [
+    ...(shown.length ? [shown.join(' · ') + '。'] : []),
+    ...(missing.length ? ['车型资料暂无' + missing.join('、') + '。'] : []),
+  ].join('\n')
+}
+
+async function answerQuestion(text: string, activeBikeId: string): Promise<Answer> {
+  const catalog = await getBikes()
   const named = mentionedBikes(text, catalog)
-  const bike = named[0] || getBike(activeBikeId)
-  const requestedFacts = facts.filter((fact) => fact.match.test(text))
+  const summary = named[0] || catalog.find(bike => bike.id === activeBikeId)
+  const requestedFacts = facts.filter(fact => fact.match.test(text))
   const budget = text.match(/(\d+(?:\.\d+)?)\s*(万|千|元)\s*元?/)
 
   if (budget && /预算|以内|以下|之内|推荐|有哪些|选/.test(text)) {
     const unit = budget[2] === '万' ? 10000 : budget[2] === '千' ? 1000 : 1
     const ceiling = Number(budget[1]) * unit
-    const matches = catalog.filter((item) => item.price <= ceiling).sort((first, second) => first.price - second.price)
+    const matches = catalog.filter(item => item.price <= ceiling).sort((a, b) => a.price - b.price)
     return {
       text: matches.length
-        ? `参考价在 ${formatPrice(ceiling)} 以内的车型有 ${matches.length} 款。${matches.slice(0, 3).map((item) => `${item.name} ${formatPrice(item.price)}`).join('，')}。`
-        : `车型库里没有参考价在 ${formatPrice(ceiling)} 以内的车型。你也可以按车系或排量查找。`,
+        ? `参考价在 ${yuan(ceiling)} 以内的车型有 ${matches.length} 款。${matches.slice(0, 3).map(item => `${item.name} ${yuan(item.price)}`).join('，')}。`
+        : `暂无参考价在 ${yuan(ceiling)} 以内的车型。你也可以按车系查找。`,
       bikes: matches.slice(0, 3),
       activeBikeId: matches.length === 1 ? matches[0].id : '',
     }
   }
 
   if (named.length > 1) {
-    const items = named.slice(0, 3)
     const columns = requestedFacts.length ? requestedFacts : facts.slice(0, 3)
+    const items = (await Promise.all(named.slice(0, 3).map(item => getBike(item.id))))
+      .filter((item): item is Bike => !!item)
     return {
-      text: items.map((item) => `${item.name}\n${columns.map((field) => `${field.label} ${field.value(item)}`).join(' · ')}`).join('\n\n'),
+      text: items.length ? items.map(item => item.name + '\n' + namedFacts(item, columns)).join('\n\n') : '这些车型目前已下架。',
       bikes: items,
       activeBikeId: '',
     }
   }
 
-  if (bike && requestedFacts.length) {
+  if (summary && (requestedFacts.length || named.length || /这[款台辆]|介绍|参数|详情|新手|入门/.test(text))) {
+    const bike = await getBike(summary.id)
+    if (!bike) return { text: '该车型目前已下架。', bikes: [], activeBikeId: '' }
+    const fields = /新手|入门/.test(text) && !requestedFacts.length
+      ? facts.filter(field => ['排量', '座高', '车重'].includes(field.label))
+      : requestedFacts
+    const intro = [bike.type, bike.displacement, '参考价 ' + yuan(bike.price)].filter(Boolean).join(' · ')
     return {
-      text: `${bike.name}\n${requestedFacts.map((fact) => `${fact.label} ${fact.value(bike)}`).join(' · ')}。`,
+      text: bike.name + '\n' + (fields.length ? namedFacts(bike, fields) : [intro, bike.description].filter(Boolean).join('\n')),
       bikes: [bike],
       activeBikeId: bike.id,
     }
@@ -98,31 +115,23 @@ function answerQuestion(text: string, activeBikeId: string): Answer {
 
   if (/新手|入门/.test(text)) {
     return {
-      text: bike
-        ? `${bike.name}的座高为 ${bike.seatHeight}，车重 ${bike.weight}，排量 ${bike.displacement}。到店可以先体验双脚着地和低速挪车是否顺手。`
-        : '第一次选车可以先比较座高、车重和排量。到店体验时，试试双脚着地、低速挪车和操控是否顺手。告诉我你在看哪款车，我可以列出这些参数。',
-      bikes: bike ? [bike] : [],
-      activeBikeId: bike?.id || '',
+      text: '第一次选车可以先比较座高、车重和排量。告诉我你在看哪款车，我可以查询车型资料。',
+      bikes: [],
+      activeBikeId: '',
     }
   }
-
   if (requestedFacts.length) {
     return { text: '你想了解哪款车？可以直接发送车型名称。', bikes: [], activeBikeId: '' }
   }
 
-  if (bike && (named.length || /这[款台辆]|介绍|参数|详情/.test(text))) {
-    return {
-      text: `${bike.name}是一款${bike.type}，排量 ${bike.displacement}，参考价 ${formatPrice(bike.price)}。\n${bike.description}`,
-      bikes: [bike],
-      activeBikeId: bike.id,
-    }
-  }
-
-  const series = catalog.filter((item) => text.includes(item.type))
+  const series = catalog.filter(item => text.includes(item.type) || text.toLowerCase().includes(item.series.toLowerCase()))
+  const seriesText = [...new Set(series.map(item => item.type))].join('、')
   if (series.length || /哪些|车型推荐|车型选择|所有车型|有哪些车|你好|推荐/.test(text)) {
     const items = series.length ? series : catalog
     return {
-      text: `可查看${series.length ? items[0].type : ''}车型共 ${items.length} 款。${items.length ? '选一款查看详情，也可以发车型名称继续问。' : ''}`,
+      text: items.length
+        ? `可查看${seriesText}车型共 ${items.length} 款。选一款查看详情，也可以发车型名称继续问。`
+        : '暂无上架车型。',
       bikes: items.slice(0, 3),
       activeBikeId: items.length === 1 ? items[0].id : '',
     }
@@ -141,24 +150,41 @@ Page({
     suggestions: initialSuggestions,
     draft: '',
     canSend: false,
+    pending: false,
     scrollTarget: '',
     activeBikeId: '',
   },
 
-  onLoad(options) {
-    const bike = options.bikeId && getBike(options.bikeId)
+  async onLoad(options) {
     this.setData({
-      activeBikeId: bike ? bike.id : '',
-      suggestions: bike ? bikeSuggestions : initialSuggestions,
       messages: [{
         id: 'message-0',
         role: 'advisor',
-        text: bike
-          ? `你正在了解 ${bike.name}。想看参考价、动力，还是座高和车重？`
-          : '你好，想了解哪款车？发给我车型名称、预算，或者你关心的参数。',
-        bikes: bike ? [toBikeCard(bike)] : [],
+        text: '你好，想了解哪款车？发给我车型名称、预算，或者你关心的参数。',
+        bikes: [],
       }],
     })
+    if (!options.bikeId) return
+    this.setData({ pending: true })
+    try {
+      const bike = await getBike(options.bikeId)
+      if (bike) {
+        this.setData({
+          activeBikeId: bike.id,
+          suggestions: bikeSuggestions,
+          messages: [{
+            id: 'message-0',
+            role: 'advisor',
+            text: `你正在了解 ${bike.name}。想看参考价、动力，还是座高和车重？`,
+            bikes: [toBikeCard(bike)],
+          }],
+        })
+      }
+    } catch {
+      wx.showToast({ title: '车型资料暂不可用', icon: 'none' })
+    } finally {
+      this.setData({ pending: false })
+    }
   },
 
   onInput(event: WechatMiniprogram.Input) {
@@ -178,23 +204,29 @@ Page({
     this.sendMessage(event.currentTarget.dataset.question)
   },
 
-  sendMessage(raw: string) {
+  async sendMessage(raw: string) {
     const question = raw.trim()
-    if (!question) return
-
-    const answer = answerQuestion(question, this.data.activeBikeId)
-    const nextIndex = this.data.messages.length
-    const replyId = `message-${nextIndex + 1}`
-    this.setData({
-      messages: this.data.messages.concat([
-        { id: `message-${nextIndex}`, role: 'visitor', text: question, bikes: [] },
-        { id: replyId, role: 'advisor', text: answer.text, bikes: answer.bikes.map(toBikeCard) },
-      ]),
-      draft: '',
-      canSend: false,
-      suggestions: answer.activeBikeId ? bikeSuggestions : initialSuggestions,
-      activeBikeId: answer.activeBikeId,
-    }, () => this.setData({ scrollTarget: replyId }))
+    if (!question || this.data.pending) return
+    this.setData({ pending: true })
+    try {
+      const answer = await answerQuestion(question, this.data.activeBikeId)
+      const nextIndex = this.data.messages.length
+      const replyId = `message-${nextIndex + 1}`
+      this.setData({
+        messages: this.data.messages.concat([
+          { id: `message-${nextIndex}`, role: 'visitor', text: question, bikes: [] },
+          { id: replyId, role: 'advisor', text: answer.text, bikes: answer.bikes.map(toBikeCard) },
+        ]),
+        draft: '',
+        canSend: false,
+        suggestions: answer.activeBikeId ? bikeSuggestions : initialSuggestions,
+        activeBikeId: answer.activeBikeId,
+      }, () => this.setData({ scrollTarget: replyId }))
+    } catch {
+      wx.showToast({ title: '查询未完成，请重试', icon: 'none' })
+    } finally {
+      this.setData({ pending: false })
+    }
   },
 
   useBikeFallback(event: WechatMiniprogram.BaseEvent) {

@@ -1,0 +1,100 @@
+export const serviceOrigin = 'http://localhost:8080'
+
+export interface SessionUser {
+  id: number
+  username: string
+  nickname: string
+  hasPhone: boolean
+  phoneMasked: string
+}
+
+export interface Session {
+  token: string
+  expiresAt: string
+  user: SessionUser
+}
+
+interface ApiEnvelope<T> {
+  code: number
+  message: string
+  data: T
+}
+
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'DELETE'
+  auth?: 'required' | 'optional'
+  data?: Record<string, string | number>
+}
+
+class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: number,
+    message: string
+  ) {
+    super(message)
+  }
+}
+
+const sessionKey = 'showroom.api.session'
+export const fallbackImage = '/assets/fallback.jpg'
+
+export function getSession(): Session | undefined {
+  const session = wx.getStorageSync<Session | ''>(sessionKey)
+  if (!session || !session.token || !session.user) return undefined
+  if (Date.parse(session.expiresAt) > Date.now()) return session
+  wx.removeStorageSync(sessionKey)
+  return undefined
+}
+
+export function saveSession(session: Session): void {
+  wx.setStorageSync(sessionKey, session)
+}
+
+export function clearSession(token: string): void {
+  const session = getSession()
+  if (session && session.token === token) wx.removeStorageSync(sessionKey)
+}
+
+export function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401
+}
+
+export function isApiError(error: unknown, code: number): boolean {
+  return error instanceof ApiError && error.code === code
+}
+
+export function assetUrl(path: string | null | undefined, fallback = fallbackImage): string {
+  if (!path || /^https:\/\/placehold\.co(?:[/?#]|$)/i.test(path)) return fallback
+  if (path.startsWith('/media/')) return serviceOrigin + path
+  return /^https:\/\/[^/]+/i.test(path) ? path : fallback
+}
+
+export function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const token = options.auth ? getSession()?.token : undefined
+  if (options.auth === 'required' && !token) {
+    return Promise.reject(new ApiError(401, 401, '请先登录'))
+  }
+
+  return new Promise((resolve, reject) => {
+    wx.request<ApiEnvelope<T>>({
+      url: serviceOrigin + '/api/v1/app' + path,
+      method: options.method || 'GET',
+      data: options.data,
+      header: token ? { Authorization: 'Bearer ' + token } : {},
+      timeout: 10000,
+      success({ data, statusCode }) {
+        if (statusCode >= 200 && statusCode < 300 && data?.code === 0) {
+          resolve(data.data)
+          return
+        }
+        if (statusCode === 401 && token) clearSession(token)
+        const detail = statusCode < 500 && typeof data?.message === 'string' ? data.message : ''
+        reject(new ApiError(statusCode, data?.code || statusCode, detail || '服务暂不可用，请重试'))
+      },
+      fail() {
+        reject(new ApiError(0, 0, '连接失败，请稍后重试'))
+      },
+    })
+  })
+}

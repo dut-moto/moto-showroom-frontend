@@ -4,9 +4,9 @@
     <view class="member-scrim"></view>
     <view class="member-content">
       <text class="member-brand">Moto Showroom</text>
-      <text class="member-title">{{signedIn ? maskedPhone : '我的骑行档案'}}</text>
-      <button wx:if="{{!signedIn}}" class="member-login" bindtap="openLogin">手机号登录</button>
-      <text wx:else class="member-status">已登录</text>
+      <text class="member-title">{{signedIn ? displayName : '我的骑行档案'}}</text>
+      <button wx:if="{{!signedIn}}" class="member-login" bindtap="openLogin">账号登录</button>
+      <text wx:else class="member-status">{{maskedPhone || '未绑定手机号 · 请联系管理员'}}</text>
     </view>
   </view>
 
@@ -14,16 +14,20 @@
     <view aria-role="button" class="account-tool" bindtap="openFavorites">
       <view class="tool-icon favorite-icon" aria-hidden="true">♡</view>
       <text class="tool-label">我的收藏</text>
-      <text wx:if="{{signedIn}}" class="tool-count">{{favoriteCount}} 辆</text>
+      <text wx:if="{{signedIn && favoriteCount !== null}}" class="tool-count">{{favoriteCount}} 辆</text>
       <text class="tool-arrow" aria-hidden="true">›</text>
     </view>
     <view aria-role="button" class="account-tool" bindtap="openRegistrations">
       <view class="tool-icon ticket-icon" aria-hidden="true"><view class="ticket-icon-line"></view></view>
       <text class="tool-label">我的报名</text>
-      <text wx:if="{{signedIn}}" class="tool-count">{{registrationCount}} 场</text>
+      <text wx:if="{{signedIn && registrationCount !== null}}" class="tool-count">{{registrationCount}} 场</text>
       <text class="tool-arrow" aria-hidden="true">›</text>
     </view>
   </view>
 
-  <button wx:if="{{signedIn}}" class="sign-out" bindtap="signOut">退出登录</button>
+  <view wx:if="{{refreshFailed && signedIn}}" class="account-feedback">
+    <text>账户信息暂时无法加载</text>
+    <button class="account-retry" bindtap="refresh">重试</button>
+  </view>
+  <button wx:if="{{signedIn}}" class="sign-out" bindtap="signOut" disabled="{{signingOut}}" loading="{{signingOut}}">退出登录</button>
 </view>

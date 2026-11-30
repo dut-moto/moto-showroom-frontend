@@ -34,8 +34,8 @@
       <view aria-role="button" wx:for="{{suggestions}}" wx:key="*this" class="suggestion" bindtap="onSuggestion" data-question="{{item}}">{{item}}</view>
     </view>
     <view class="composer-row">
-      <input class="composer-input" placeholder="输入车型或想了解的问题" placeholder-class="input-placeholder" value="{{draft}}" maxlength="120" confirm-type="send" bindinput="onInput" bindconfirm="onConfirm" aria-label="咨询内容" />
-      <view aria-role="button" aria-disabled="{{!canSend}}" class="send-button {{canSend ? '' : 'send-button-disabled'}}" bindtap="onSend">发送</view>
+      <input class="composer-input" disabled="{{pending}}" placeholder="输入车型或想了解的问题" placeholder-class="input-placeholder" value="{{draft}}" maxlength="120" confirm-type="send" bindinput="onInput" bindconfirm="onConfirm" aria-label="咨询内容" />
+      <view aria-role="button" aria-disabled="{{!canSend || pending}}" class="send-button {{canSend && !pending ? '' : 'send-button-disabled'}}" bindtap="onSend">{{pending ? '查询中' : '发送'}}</view>
     </view>
   </view>
 </view>

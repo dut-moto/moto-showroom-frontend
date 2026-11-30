@@ -1,10 +1,11 @@
 <view class="event-list">
   <view class="event-heading">
-    <view class="event-heading-main">
-      <text class="event-title">骑行活动</text>
-      <text class="event-city">大连</text>
-    </view>
-    <text class="event-subtitle">沿海骑行、控车练习与车友交流</text>
+    <text class="event-title">骑行活动</text>
+  </view>
+
+  <view wx:if="{{loadError}}" class="event-list-empty">
+    <text>活动暂时无法加载</text>
+    <button class="action action-quiet event-retry" bindtap="reload">重试</button>
   </view>
 
   <block wx:if="{{events.length}}">
@@ -28,17 +29,26 @@
       </view>
       <view class="event-card-body">
         <view class="event-card-line">
-          <text class="event-category">{{item.category}}</text>
+          <text class="event-date">{{item.dateText}}</text>
           <text wx:if="{{index > 0}}" class="event-status event-status-{{item.status}}">{{item.statusLabel}}</text>
         </view>
         <text class="event-card-title">{{item.title}}</text>
         <view class="event-card-meta">
-          <text>{{item.dateText}} · {{item.district}}</text>
+          <text>{{item.location}}</text>
           <view class="event-arrow" aria-hidden="true"></view>
         </view>
       </view>
     </navigator>
+    <view wx:if="{{loadingMore}}" class="event-list-footer">正在加载更多活动…</view>
+    <view wx:elif="{{appendError}}" class="event-list-footer">
+      <text>更多活动暂时无法加载</text>
+      <button class="action action-quiet event-retry" bindtap="loadMore">重试</button>
+    </view>
+    <view wx:elif="{{hasMore && !loading && !loadError}}" class="event-list-footer">
+      <button class="action action-quiet event-retry" bindtap="loadMore">加载更多</button>
+    </view>
   </block>
 
-  <view wx:else class="event-list-empty">暂无骑行活动</view>
+  <view wx:elif="{{loading}}" class="event-list-empty">正在加载活动…</view>
+  <view wx:elif="{{!loadError}}" class="event-list-empty">暂无骑行活动</view>
 </view>

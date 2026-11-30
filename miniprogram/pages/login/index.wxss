@@ -62,32 +62,25 @@
   background: #fffdf8;
 }
 
-.login-primary,
-.login-secondary {
+.login-primary {
   width: 100%;
-  margin: 0;
+  margin: 30rpx 0 0;
   padding: 0 20rpx;
   border: 0;
   border-radius: 10rpx;
+  color: #fffdf8;
+  background: #a94226;
   font-size: 28rpx;
   line-height: 88rpx;
   font-weight: 700;
 }
 
-.login-primary::after,
-.login-secondary::after {
+.login-primary::after {
   border: 0;
 }
 
-.login-primary {
-  color: #fffdf8;
-  background: #a94226;
-}
-
-.login-secondary {
-  margin-top: 14rpx;
-  color: #171b19;
-  background: #f6f3ed;
+.login-field + .login-field {
+  margin-top: 22rpx;
 }
 
 .input-label {
@@ -108,14 +101,6 @@
   font-size: 28rpx;
 }
 
-.input-prefix {
-  margin-right: 18rpx;
-  padding-right: 18rpx;
-  border-right: 1rpx solid #e5ded3;
-  color: #62665c;
-  font-weight: 700;
-}
-
 .login-input {
   flex: 1;
   min-width: 0;
@@ -131,8 +116,4 @@
   margin-top: 14rpx;
   color: #a94226;
   font-size: 24rpx;
-}
-
-.manual-submit {
-  margin-top: 30rpx;
 }

@@ -153,3 +153,11 @@
 .detail-contact {
   flex: 1;
 }
+
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 64rpx;
+  color: #a94226;
+  font-weight: 700;
+}

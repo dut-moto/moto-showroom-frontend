@@ -107,3 +107,15 @@
 .empty-action::after {
   border: 0;
 }
+
+.records-status {
+  padding: 32rpx 10rpx;
+  color: #62665c;
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.records-error {
+  padding-top: 44rpx;
+  padding-bottom: 44rpx;
+}
