@@ -4,15 +4,21 @@
     <button class="empty-action" bindtap="openLogin">去登录</button>
   </view>
   <block wx:elif="{{registrations.length}}">
-    <text class="record-count">{{total}} 场已报名</text>
-    <view wx:for="{{registrations}}" wx:key="id" class="record-card signup-record" data-id="{{item.eventId}}" data-available="{{item.canOpen}}" bindtap="openEvent" hover-class="{{item.canOpen ? 'record-hover' : 'none'}}" aria-role="{{item.canOpen ? 'link' : 'none'}}">
-      <view class="record-content">
-        <text class="record-title">{{item.title}}</text>
-        <text wx:if="{{item.dateLabel}}" class="record-meta">报名于 {{item.dateLabel}}</text>
-        <text wx:if="{{!item.canOpen}}" class="record-meta">活动暂不可查看</text>
+    <text class="record-count">{{total}} 条报名记录</text>
+    <view wx:for="{{registrations}}" wx:key="id" class="record-card signup-record">
+      <view class="signup-record-summary" data-id="{{item.eventId}}" data-available="{{item.canOpen}}" bindtap="openEvent" hover-class="{{item.canOpen && !cancellingId ? 'record-hover' : 'none'}}" aria-role="{{item.canOpen ? 'link' : 'none'}}" aria-disabled="{{item.canOpen && !!cancellingId}}">
+        <view class="record-content">
+          <text class="record-title">{{item.title}}</text>
+          <text wx:if="{{item.dateLabel}}" class="record-meta">报名于 {{item.dateLabel}}</text>
+          <text wx:if="{{item.cancellationLabel}}" class="record-meta">取消于 {{item.cancellationLabel}}</text>
+          <text wx:if="{{!item.canOpen}}" class="record-meta">活动暂不可查看</text>
+        </view>
+        <text class="signup-status {{item.status === 'cancelled' ? 'signup-status-cancelled' : ''}}">{{item.statusLabel}}</text>
+        <text wx:if="{{item.canOpen}}" class="record-arrow" aria-hidden="true">›</text>
       </view>
-      <text wx:if="{{item.statusLabel}}" class="signup-status">{{item.statusLabel}}</text>
-      <text wx:if="{{item.canOpen}}" class="record-arrow" aria-hidden="true">›</text>
+      <view wx:if="{{item.canCancel}}" class="signup-record-actions">
+        <button class="signup-cancel" data-id="{{item.id}}" bindtap="startCancellation" disabled="{{cancellingId !== ''}}" loading="{{cancellingId === item.id}}" aria-label="取消{{item.title}}的报名">取消报名</button>
+      </view>
     </view>
   </block>
   <view wx:elif="{{!loading && !failed}}" class="records-empty">

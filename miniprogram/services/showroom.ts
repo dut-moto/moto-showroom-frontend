@@ -54,32 +54,50 @@ interface ApiActivity {
   isSignedUp: boolean
 }
 
-interface ApiRegistration {
+type SignupStatus = 'confirmed' | 'cancelled'
+
+interface ApiRegistrationResult {
   signupId: number
   activityId: number
-  title: string
-  activityStatus: string
-  status: string
+  status: SignupStatus
   createdAt: string
+  cancelledAt?: string
 }
 
-export interface Registration {
-  id: string
-  eventId: string
+interface ApiRegistration extends ApiRegistrationResult {
   title: string
   activityStatus: string
-  status: string
+  activityStartAt: string
+}
+
+export interface RegistrationResult {
+  id: string
+  eventId: string
+  status: SignupStatus
   createdAt: number
+  cancelledAt?: number
+}
+
+export interface Registration extends RegistrationResult {
+  title: string
+  activityStatus: string
+  startsAt: number
 }
 
 export interface FavoriteBike extends Bike {
   available: boolean
 }
 
-export type RegistrationStatus = 'open' | 'upcoming' | 'full' | 'ended' | 'registered' | 'unavailable'
+export type RegistrationStatus = 'open' | 'upcoming' | 'full' | 'closed' | 'ended' | 'registered' | 'unavailable'
 
 export async function signIn(username: string, password: string): Promise<Session> {
   const session = await request<Session>('/auth/login', { method: 'POST', data: { username, password } })
+  saveSession(session)
+  return session
+}
+
+export async function registerAccount(username: string, phone: string, password: string): Promise<Session> {
+  const session = await request<Session>('/auth/register', { method: 'POST', data: { username, phone, password } })
   saveSession(session)
   return session
 }
@@ -277,11 +295,30 @@ export function getRegisteredCount(event: RideEvent): number {
 
 export function getRegistrationStatus(event: RideEvent): RegistrationStatus {
   if (event.isSignedUp) return 'registered'
+  if (event.signupStatus === 'unavailable') return 'closed'
   return event.signupStatus === 'not_started' ? 'upcoming' : event.signupStatus
 }
 
-export async function registerForEvent(id: string): Promise<void> {
-  await request('/activities/' + id + '/signups', { method: 'POST', auth: 'required' })
+export function canCancelRegistration(startsAt: number, status: SignupStatus = 'confirmed'): boolean {
+  return status === 'confirmed' && startsAt > Date.now()
+}
+
+function toRegistrationResult(item: ApiRegistrationResult): RegistrationResult {
+  return {
+    id: String(item.signupId),
+    eventId: String(item.activityId),
+    status: item.status,
+    createdAt: Date.parse(item.createdAt),
+    cancelledAt: item.cancelledAt ? Date.parse(item.cancelledAt) : undefined,
+  }
+}
+
+export async function registerForEvent(id: string): Promise<RegistrationResult> {
+  return toRegistrationResult(await request<ApiRegistrationResult>('/activities/' + id + '/signups', { method: 'POST', auth: 'required' }))
+}
+
+export async function cancelRegistration(id: string): Promise<RegistrationResult> {
+  return toRegistrationResult(await request<ApiRegistrationResult>('/activities/' + id + '/signups', { method: 'DELETE', auth: 'required' }))
 }
 
 export async function getMyRegistrations(page = 1, pageSize = 10): Promise<{ items: Registration[]; total: number }> {
@@ -289,8 +326,10 @@ export async function getMyRegistrations(page = 1, pageSize = 10): Promise<{ ite
   return {
     total: result.total,
     items: result.list.map(item => ({
-      id: String(item.signupId), eventId: String(item.activityId), title: item.title,
-      activityStatus: item.activityStatus, status: item.status, createdAt: Date.parse(item.createdAt),
+      ...toRegistrationResult(item),
+      title: item.title,
+      activityStatus: item.activityStatus,
+      startsAt: Date.parse(item.activityStartAt),
     })),
   }
 }

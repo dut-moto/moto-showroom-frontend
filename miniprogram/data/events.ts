@@ -15,6 +15,7 @@ export interface RideEvent {
 export const eventStatusNames = {
   open: '报名中',
   full: '名额已满',
+  closed: '报名已截止',
   ended: '已结束',
   registered: '已报名',
   upcoming: '即将开放',

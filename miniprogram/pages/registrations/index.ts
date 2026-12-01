@@ -1,18 +1,38 @@
 import { formatEventDate } from '../../data/events'
-import { getMyRegistrations, getSession, isUnauthorized, requireSession } from '../../services/showroom'
+import {
+  cancelRegistration, canCancelRegistration, getMyRegistrations, getSession, isApiError, isUnauthorized, requireSession,
+} from '../../services/showroom'
+import type { Registration } from '../../services/showroom'
 
 const pageSize = 12
-type Registration = Awaited<ReturnType<typeof getMyRegistrations>>['items'][number]
-type RegistrationCard = Registration & { dateLabel: string; canOpen: boolean; statusLabel: string }
+type RegistrationCard = Registration & {
+  dateLabel: string
+  cancellationLabel: string
+  canOpen: boolean
+  canCancel: boolean
+  statusLabel: string
+}
+
+function recordDate(timestamp?: number): string {
+  if (!timestamp || !Number.isFinite(timestamp)) return ''
+  const date = formatEventDate(timestamp)
+  return `${date.date} ${date.weekday} ${date.time}`
+}
 
 function toCard(registration: Registration): RegistrationCard {
-  const { createdAt, activityStatus, status } = registration
-  const date = createdAt > 0 && Number.isFinite(createdAt) ? formatEventDate(createdAt) : null
-  const dateLabel = date ? `${date.date} ${date.weekday} ${date.time}` : ''
-  return { ...registration, dateLabel, canOpen: activityStatus === 'published', statusLabel: status === 'confirmed' ? '已报名' : '' }
+  const { activityStatus, status } = registration
+  return {
+    ...registration,
+    dateLabel: recordDate(registration.createdAt),
+    cancellationLabel: recordDate(registration.cancelledAt),
+    canOpen: activityStatus === 'published',
+    canCancel: canCancelRegistration(registration.startsAt, status),
+    statusLabel: status === 'cancelled' ? '已取消' : '已报名',
+  }
 }
 
 Page({
+  active: true,
   requestVersion: 0,
 
   data: {
@@ -21,6 +41,7 @@ Page({
     failed: false,
     page: 0,
     total: 0,
+    cancellingId: '',
     registrations: [] as RegistrationCard[],
   },
 
@@ -33,6 +54,7 @@ Page({
   },
 
   onUnload() {
+    this.active = false
     ++this.requestVersion
   },
 
@@ -72,7 +94,9 @@ Page({
       this.setData({ registrations: Array.from(merged.values()), page, total, loading: false })
     } catch (error) {
       if (requestVersion !== this.requestVersion) return
-      if (isUnauthorized(error) || getSession()?.token !== token) {
+      if (getSession()?.token !== token) {
+        void this.reload()
+      } else if (isUnauthorized(error)) {
         this.setData({ signedIn: false, loading: false, failed: false, page: 0, total: 0, registrations: [] })
       } else {
         this.setData({ loading: false, failed: true })
@@ -84,8 +108,88 @@ Page({
     requireSession()
   },
 
+  startCancellation(event: WechatMiniprogram.BaseEvent<{}, { id: string }>) {
+    const record = this.data.registrations.find(item => item.id === event.currentTarget.dataset.id)
+    if (!record?.canCancel || this.data.cancellingId) return
+    if (!canCancelRegistration(record.startsAt, record.status)) {
+      this.closeCancellation(record.id)
+      return
+    }
+
+    const token = getSession()?.token
+    if (!token) {
+      void this.reload()
+      this.openLogin()
+      return
+    }
+
+    this.setData({ cancellingId: record.id })
+    wx.showModal({
+      title: '取消报名',
+      content: `确定取消「${record.title}」的报名？取消后将释放名额。`,
+      confirmText: '确认取消',
+      confirmColor: '#a94226',
+      success: ({ confirm }) => {
+        if (!this.active) return
+        if (confirm) void this.cancelRecord(record, token)
+        else this.setData({ cancellingId: '' })
+      },
+      fail: () => { if (this.active) this.setData({ cancellingId: '' }) },
+    })
+  },
+
+  closeCancellation(id: string) {
+    const registrations = this.data.registrations.map(item => item.id === id ? { ...item, canCancel: false } : item)
+    this.setData({ registrations })
+    wx.showToast({ title: '活动已开始，无法取消', icon: 'none' })
+  },
+
+  async cancelRecord(record: RegistrationCard, token: string) {
+    try {
+      if (getSession()?.token !== token) {
+        void this.reload()
+        if (!getSession()) this.openLogin()
+        return
+      }
+      if (!canCancelRegistration(record.startsAt, record.status)) {
+        this.closeCancellation(record.id)
+        return
+      }
+
+      const result = await cancelRegistration(record.eventId)
+      if (!this.active) return
+      if (getSession()?.token !== token) {
+        void this.reload()
+        return
+      }
+      if (this.data.loading) {
+        void this.reload()
+      } else {
+        const registrations = this.data.registrations.map(item => item.id === result.id ? toCard({ ...item, ...result }) : item)
+        this.setData({ registrations })
+      }
+      wx.showToast({ title: '已取消报名', icon: 'success' })
+    } catch (error) {
+      if (!this.active) return
+      if (isUnauthorized(error) || getSession()?.token !== token) {
+        void this.reload()
+        if (!getSession()) this.openLogin()
+      } else if (isApiError(error, 1004)) {
+        this.closeCancellation(record.id)
+      } else if (isApiError(error, 404)) {
+        wx.showToast({ title: '报名记录已不可用', icon: 'none' })
+        void this.reload()
+      } else {
+        wx.showToast({ title: '暂未确认取消结果', icon: 'none' })
+        void this.reload()
+      }
+    } finally {
+      if (this.active) this.setData({ cancellingId: '' })
+    }
+  },
+
   openEvent(event: WechatMiniprogram.BaseEvent<{}, { id: string; available: boolean }>) {
     const { id, available } = event.currentTarget.dataset
-    if (available) wx.navigateTo({ url: '/pages/event-detail/index?id=' + encodeURIComponent(id) })
+    if (available && !this.data.cancellingId) wx.navigateTo({ url: '/pages/event-detail/index?id=' + encodeURIComponent(id) })
   },
 })

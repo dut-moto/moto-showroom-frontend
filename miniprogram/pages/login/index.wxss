@@ -13,6 +13,10 @@
   padding: 8rpx 8rpx 44rpx;
 }
 
+.register-page {
+  padding-top: 54rpx;
+}
+
 .login-mark {
   display: flex;
   align-items: flex-end;
@@ -116,4 +120,28 @@
   margin-top: 14rpx;
   color: #a94226;
   font-size: 24rpx;
+}
+
+.login-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10rpx;
+  color: #62665c;
+  font-size: 25rpx;
+}
+
+.login-switch-action {
+  margin: 0;
+  padding: 0 9rpx;
+  border: 0;
+  background: transparent;
+  color: #a94226;
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 68rpx;
+}
+
+.login-switch-action::after {
+  border: 0;
 }

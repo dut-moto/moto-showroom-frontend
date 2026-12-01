@@ -138,6 +138,7 @@
 }
 
 .signup-action {
+  box-sizing: border-box;
   min-width: 230rpx;
   height: 82rpx;
   margin: 0;
@@ -151,7 +152,15 @@
   line-height: 82rpx;
 }
 
+.signup-action.signup-cancel {
+  border: 1px solid #a94226;
+  background: #fffdf8;
+  color: #a94226;
+  line-height: calc(82rpx - 2px);
+}
+
 .signup-action.signup-disabled {
+  border-color: transparent;
   background: #eee9e0;
   color: #62665c;
 }

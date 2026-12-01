@@ -1,7 +1,14 @@
 @import "../favorites/index.wxss";
 
 .signup-record {
+  display: block;
   padding: 26rpx 28rpx;
+}
+
+.signup-record-summary {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
 }
 
 .signup-status {
@@ -12,4 +19,33 @@
   color: #366052;
   font-size: 22rpx;
   font-weight: 700;
+}
+
+.signup-status-cancelled {
+  background: #eee9e0;
+  color: #62665c;
+}
+
+.signup-record-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #e5ded3;
+}
+
+.signup-cancel {
+  margin: 0;
+  padding: 0 22rpx;
+  border: 1rpx solid #dfcabf;
+  border-radius: 8rpx;
+  background: #fffdf8;
+  color: #a94226;
+  line-height: 64rpx;
+  font-size: 25rpx;
+  font-weight: 650;
+}
+
+.signup-cancel::after {
+  border: 0;
 }

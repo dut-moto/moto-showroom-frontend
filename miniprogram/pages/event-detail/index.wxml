@@ -32,7 +32,7 @@
         </view>
         <view class="detail-fact">
           <text class="detail-fact-label">活动名额</text>
-          <text class="detail-fact-value">{{event.capacity}} 人</text>
+          <text class="detail-fact-value">已报名 {{event.registered}} / {{event.capacity}} 人</text>
         </view>
       </view>
 
@@ -45,16 +45,16 @@
   </view>
 
   <view class="detail-actionbar">
-    <text class="detail-action-caption {{status === 'open' ? 'detail-action-caption-open' : ''}}">
-      {{status === 'open' ? '剩余 ' + seats + ' 个名额' : statusMessage}}
+    <text class="detail-action-caption {{action === 'signup' ? 'detail-action-caption-open' : ''}}" aria-live="polite">
+      {{action === 'signup' ? '剩余 ' + seats + ' 个名额' : statusMessage}}
     </text>
     <button
-      class="signup-action {{status !== 'open' || loading || confirming || submitting ? 'signup-disabled' : ''}}"
-      disabled="{{status !== 'open' || loading || confirming || submitting}}"
+      class="signup-action {{action === 'cancel' ? 'signup-cancel' : ''}} {{!action || loading || confirming || submitting ? 'signup-disabled' : ''}}"
+      disabled="{{!action || loading || confirming || submitting}}"
       loading="{{submitting}}"
-      bindtap="startSignup"
+      bindtap="startRegistrationAction"
     >
-      {{status === 'open' ? '立即报名' : statusLabel}}
+      {{action === 'signup' ? '立即报名' : action === 'cancel' ? '取消报名' : statusLabel}}
     </button>
   </view>
 </block>
