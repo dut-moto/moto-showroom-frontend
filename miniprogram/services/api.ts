@@ -1,4 +1,4 @@
-export const serviceOrigin = 'http://localhost:8080'
+export const serviceOrigin = 'https://api.mizukiharbor.top'
 
 export interface SessionUser {
   id: number

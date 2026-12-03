@@ -1,16 +1,15 @@
 # Moto Showroom · 微信小程序
 
-原生微信小程序，使用 TypeScript。包含首页、车型展厅、骑行活动、我的和车型顾问。
+v1.0 原生微信小程序，使用 TypeScript。包含首页、车型展厅、骑行活动、我的和车型顾问。
 
-## 本地联调
+## 运行与联调
 
-1. 按后端 README 启动 Go API 和 MySQL。接口地址默认是 `http://localhost:8080`，可在 `miniprogram/services/api.ts` 的 `serviceOrigin` 修改。用 `curl http://localhost:8080/healthz` 检查服务。 [后端仓库](https://github.com/dut-moto/moto-showroom-backend)
-2. 在微信开发者工具中导入当前目录。在本地设置开启「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」，然后编译。本地设置保存在 Git 忽略的 `project.private.config.json`。
-3. 使用 v0.4 或更新版本的后端。小程序可在登录页用用户名、手机号和密码注册，注册成功会自动登录。启用后端的演示账号和数据后，也可用 `demo_a`、`demo_b` 验证账号隔离，密码取自本机后端配置。
-4. 命令行可用 `npm ci` 和 `npm run typecheck` 检查类型。开发者工具直接编译小程序，无需构建 npm 组件。
-5. 体验车型顾问前，在后端配置 `ADVISOR_ENDPOINT`、`ADVISOR_MODEL` 和 `ADVISOR_API_KEY`，重启后端并登录小程序。
+1. 在微信开发者工具中导入本仓库并编译。v1.0 默认访问 `https://api.mizukiharbor.top`。接口和图片共用该域名，前端入口在 `miniprogram/services/api.ts` 的 `serviceOrigin`。
+2. 真机联调时，在对应 AppID 的服务器域名配置中设置 request 和 downloadFile 合法域名，开启域名和 HTTPS 证书校验。打开车型列表及详情，确认封面和图集能加载。
+3. 在开发者工具模拟器连接本地后端时，Go 直跑使用 `http://localhost:8080`，双实例代理使用 `http://localhost:18081`。本地 HTTP 联调可在开发者工具本地设置中临时跳过域名校验。
+4. 运行 `npm ci` 和 `npm run typecheck` 检查类型。登录后进入车型详情，点击「咨询车型」可验证客服。模型密钥由后端读取。
 
-真机的 `localhost` 指向手机本身。服务器配置好后，将 `serviceOrigin` 改为手机可访问的 HTTPS 域名，并在微信公众平台配置请求与图片所需域名。
+后端操作手册提供启动、部署和验收命令。接口文档第 7 节列出方法、路径、字段与错误码。[操作手册](https://github.com/dut-moto/moto-showroom-backend/blob/main/docs/MotoShowroom-操作手册.md) · [接口文档](https://github.com/dut-moto/moto-showroom-backend/blob/main/docs/MotoShowroom-需求文档-v0.1.md) · [前端更新日志](CHANGELOG.md)
 
 ## 验证路径
 
